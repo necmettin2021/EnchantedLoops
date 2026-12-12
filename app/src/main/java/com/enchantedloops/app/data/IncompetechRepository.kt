@@ -4,6 +4,7 @@ import android.content.Context
 import com.enchantedloops.app.model.IncompetechPiece
 import com.enchantedloops.app.model.ThemeOption
 import com.enchantedloops.app.model.TrackEntry
+import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
 import okhttp3.Request
