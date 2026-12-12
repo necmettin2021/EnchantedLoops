@@ -21,6 +21,8 @@ jobs:
 
       - name: Android SDK kur
         uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
 
       - name: Gradle 8.9 kur
         uses: gradle/actions/setup-gradle@v4
