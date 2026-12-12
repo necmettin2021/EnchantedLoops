@@ -1,0 +1,62 @@
+name: APK
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**.py"
+      - "**.html"
+      - "**.md"
+      - "VERSION"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      - name: Android projesinin yerini bul (android/ klasoru ya da dogrudan ana klasor)
+        id: yer
+        run: |
+          if [ -f android/settings.gradle.kts ] || [ -f android/settings.gradle ]; then
+            echo "dir=android" >> "$GITHUB_OUTPUT"
+          else
+            echo "dir=." >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: APK derle
+        run: gradle -p "${{ steps.yer.outputs.dir }}" assembleDebug --no-daemon --stacktrace
+
+      - name: APK dosyasini hazirla
+        run: |
+          F=$(find "${{ steps.yer.outputs.dir }}" -path "*build/outputs/apk/debug/*.apk" | head -1)
+          test -n "$F" || { echo "APK bulunamadi"; exit 1; }
+          cp "$F" Enchanted-Studio.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Enchanted-Studio-APK
+          path: Enchanted-Studio.apk
+
+      - name: Release olarak yayinla (telefondan kolay indirme)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-son
+          name: Enchanted Studio APK (son)
+          body: "Telefona indirip kur. Programin kendisi 'Guncelle' dugmesiyle guncellenir; bu APK nadiren degisir."
+          files: Enchanted-Studio.apk

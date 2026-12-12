@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enchanted Patron Paneli</title>
+<style>
+:root{--bg:#f4f2ec;--card:#fff;--ink:#1d2822;--mut:#66736b;--acc:#2f7d5b;--accink:#fff;--line:#dde3dc;--warn:#fff1d0;--bad:#fde3e0;--ok:#e1f3e8}
+@media (prefers-color-scheme:dark){:root{--bg:#111915;--card:#1a2520;--ink:#e8efe9;--mut:#9db0a4;--acc:#5cc496;--accink:#0b1a12;--line:#2b3a31;--warn:#3a2f10;--bad:#3b1c19;--ok:#16301f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:720px;margin:0 auto;padding:14px 14px 60px}
+h1{font-size:1.35rem;margin:.2em 0 .4em}h2{font-size:1.05rem;margin:0 0 .6em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{font-size:.78rem;padding:3px 9px;border-radius:99px;background:var(--bad)}.chip.ok{background:var(--ok)}
+button,.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 14px;cursor:pointer;display:inline-block}
+button.p{background:var(--acc);border-color:var(--acc);color:var(--accink);font-weight:600}
+button.big{width:100%;padding:16px;font-size:1.05rem}
+button:disabled{opacity:.45}button.s{padding:7px 11px;font-size:.9rem}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.row>*{flex:1;min-width:130px}
+.mut{color:var(--mut);font-size:.9rem}
+.box{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:.9rem;white-space:pre-wrap;word-break:break-word}
+.dept{border-top:1px solid var(--line);padding:10px 0}.dept:first-child{border-top:0;padding-top:0}
+.badge{font-size:.75rem;padding:2px 8px;border-radius:99px;margin-left:6px;background:var(--line)}
+.badge.calisiyor{background:var(--warn)}.badge.tamam{background:var(--ok)}.badge.hata{background:var(--bad)}
+input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px;width:100%}
+label{display:block;font-weight:600;margin:10px 0 4px}label.i{font-weight:400;display:flex;gap:8px;align-items:center}label.i input{width:auto}
+details>summary{cursor:pointer;font-weight:600}pre{white-space:pre-wrap;word-break:break-word;font-size:.8rem;max-height:320px;overflow:auto;margin:8px 0 0}
+#toast{position:fixed;left:12px;right:12px;bottom:12px;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;display:none;z-index:9}
+.sl{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--line);font-size:.92rem}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;width:35%;background:var(--acc);border-radius:9px;animation:kay 1.4s ease-in-out infinite}@keyframes kay{0%{margin-left:-35%}100%{margin-left:100%}}#simdi.calisiyor{background:var(--warn);border-radius:12px;padding:12px}
+</style>
+</head>
+<body>
+<main>
+<h1>🌿 Enchanted Loops</h1>
+<div class="mut" id="surum" style="margin:-4px 0 8px"></div>
+<section class="card" id="simdiKart" style="display:none;margin-top:12px">
+  <div id="simdi" style="font-weight:600;margin-bottom:8px">Bağlanıyor…</div>
+  <div id="ilr" style="display:none;margin-bottom:8px"><div id="ilrYazi" style="margin-bottom:4px"></div><div style="background:#0002;border-radius:8px;height:14px;overflow:hidden"><div id="ilrCubuk" style="height:100%;width:0;background:var(--acc,#4a8);transition:width .6s"></div></div></div>
+  <div id="takildi" style="display:none;background:var(--warn);border-radius:10px;padding:10px;margin-bottom:8px;line-height:1.5">⚠️ <b>Uzun sürdü, takılmış olabilir.</b> Bir pencere senden giriş ya da onay bekliyor olabilir (tarayıcıda Google sayfası). Takıldıysa <b>⏹ Durdur</b>'a bas, sonra <b>📋 Kaydı kopyala</b> ile bana yapıştır.</div>
+  <div class="row"><button onclick="durdur()">⏹ Durdur</button><button onclick="kayitKopyala()">📋 Kaydı kopyala</button></div>
+</section>
+
+<section class="card" id="sayfa" style="border-width:2px"></section>
+
+<section class="card" id="hazir" style="display:none;background:var(--ok);border-color:var(--acc)">
+  <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">✅ VİDEO HAZIR</h2><button onclick="hazirKapat()" title="Bu kartı kapat">✕ Kapat</button></div>
+  <div id="hazirBaslik" style="font-weight:600"></div><div class="mut" id="hazirZaman"></div>
+  <p class="mut">1) Klasörü aç, videoyu bul. 2) YouTube Studio'yu aç, videoyu oraya sürükle-bırak yap. 3) Başlık ve açıklamayı kopyalayıp yapıştır.</p>
+  <div class="row"><button class="p" onclick="ac('klasor')">📂 Klasörü aç</button><button class="p" onclick="ac('studio')">🎬 YouTube Studio'yu aç</button></div>
+  <div class="row"><button onclick="bilgiKopyala()">📋 Başlık/açıklamayı kopyala</button></div>
+</section>
+
+
+<details class="card"><summary>⚙️ Ayarlar (gerekmedikçe açma)</summary>
+  <label>Yayın planı</label>
+  <select id="aGun" onchange="kaydetAyar()"><option value="her_gun">Her gün bir video</option><option value="hafta_ici">Hafta içi her gün</option><option value="sali_cuma">Salı ve Cuma</option></select>
+  <label>Çeviri dilleri</label>
+  <select id="aDil" onchange="kaydetAyar()"><option value="dengeli">Dengeli (es, de, fr, pt, ja, ko, it, nl, id, hi)</option><option value="gelir">Gelir odaklı (de, fr, es, ja, nl, it, sv, ko, da, pt)</option><option value="erisim">Erişim odaklı (es, pt, hi, id, ru, tr, ar, fr, de, ja)</option></select>
+  <label class="i"><input type="checkbox" id="aOto" onchange="kaydetAyar()"> Otomatik mod: her gün şu saatte başlasın</label>
+  <input type="time" id="aSaat" onchange="kaydetAyar()">
+  <label class="i"><input type="checkbox" id="aGpu" onchange="kaydetAyar()"> Görseli kendi ekran kartımla üret (kuruluysa)</label>
+  <label>Gemini anahtarı (ücretsiz)</label><input id="kGem" type="password" placeholder="boş bırakırsan değişmez">
+  <label>Freesound anahtarı (ücretsiz)</label><input id="kFs" type="password" placeholder="boş bırakırsan değişmez">
+  <div class="row"><button onclick="kaydetAnahtar()">Anahtarları kaydet</button></div>
+  <label>Telegram (telefona bildirim, her yerden)</label>
+  <input id="tTok" type="password" placeholder="@BotFather'dan aldığın bot anahtarı">
+  <div class="row"><button onclick="telegram('bagla')">Bağla</button><button onclick="telegram('test')">Test mesajı</button></div>
+  <p class="mut">Önce Telegram'da @BotFather ile bir bot aç, botuna "merhaba" yaz, sonra Bağla'ya bas.</p>
+  <div id="tel"></div>
+</details>
+<div style="display:none"><select id="aSure"><option value="otomatik">Otomatik (program seçer, genelde 60 dk)</option><option value="15">15 dakika</option><option value="30">30 dakika</option><option value="60">1 saat</option><option value="120">2 saat</option><option value="180">3 saat</option><option value="480">8 saat</option><option value="600">10 saat</option></select></div>
+
+<details class="card"><summary>📜 Kayıt</summary>
+  <div class="row" style="margin:8px 0"><button onclick="kayitKopyala()">📋 Kaydı kopyala (bana yapıştır)</button></div><pre id="log"></pre></details>
+
+</main>
+<div id="toast"></div>
+<script>
+let PIN = "__PIN__" || localStorage.getItem("pin") || "";
+let ayarYuklendi = false, sonDurum = null;
+const $ = id => document.getElementById(id);
+function h(tag, props, ...kids){const e=document.createElement(tag);Object.assign(e,props||{});kids.flat().forEach(k=>e.append(k));return e}
+function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",3500)}
+function pinSor(){const p=prompt("Telefon PIN'i (bilgisayardaki panelde Ayarlar'da yazar):");if(p){PIN=p.trim();localStorage.setItem("pin",PIN);tick()}}
+async function api(path, body){
+  const o={headers:{"X-Pin":PIN}};
+  if(body!==undefined){o.method="POST";o.headers["Content-Type"]="application/json";o.body=JSON.stringify(body)}
+  const r=await fetch(path,o);
+  if(r.status===401){pinSor();throw new Error("PIN gerekli")}
+  const j=await r.json();
+  if(!r.ok)throw new Error(j.hata||"Hata");
+  return j;
+}
+async function isle(ad){try{await api("/api/is",{ad});toast("İş sıraya alındı");tick()}catch(e){toast(e.message)}}
+let SON_D=null,SAYFA="ana",IMZA="",oncekiOpt=null,RUNSON=false,oncekiCalisiyor=false,bipT=0,bipHazir=false;
+const M1={file:null,kareler:[],sure:60,tema:"",onizleme:[],hata:""};
+const BTN=(t,fn,dis,cls)=>h("button",{className:cls||"p",style:"width:100%;padding:15px;font-size:1.05rem;margin:6px 0",onclick:fn,disabled:!!dis},t);
+const KB=(t,fn)=>h("button",{className:"s",onclick:fn},t);
+const TITLE=t=>h("div",{style:"font-size:1.25rem;font-weight:700;margin:4px 0 8px"},t);
+const P=t=>h("p",{style:"margin:6px 0;line-height:1.55"},t);
+const MUT=t=>h("div",{className:"mut",style:"margin:6px 0;line-height:1.5"},t);
+const ROW=(...c)=>h("div",{className:"row"},...c);
+const GERI=()=>h("button",{className:"s",style:"margin-bottom:8px",onclick:()=>git("ana")},"← Ana menü");
+const ADIM=(n,ok,baslik,...ic)=>h("div",{style:"border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;"+(ok?"background:var(--ok)":"")},h("div",{style:"font-weight:700;margin-bottom:4px"},(ok?"✅ ":n+". ")+baslik),...ic);
+const KOPYA=(t,m)=>KB(t,()=>kopyala(m));
+const KUTU=(baslik,metin)=>h("div",{style:"margin:6px 0"},h("div",{style:"font-weight:600"},baslik),h("div",{style:"white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px;font-size:.9rem;max-height:160px;overflow:auto"},metin));
+const UYARI=t=>h("div",{style:"background:var(--warn);border-radius:10px;padding:10px;margin:8px 0;line-height:1.5"},t);
+async function kayitKopyala(){try{const j=await api("/api/ac",{ne:"rapor"});kopyala(j.metin||"")}catch(e){if(!SON_D||!SON_D.log)return toast("Kayıt yok");kopyala(SON_D.log.map(x=>new Date(x.t*1000).toLocaleTimeString("tr-TR")+"  "+x.m).join("\n"))}}
+function sureYaz(sn){const m=Math.floor(sn/60),r=sn%60;return m?m+" dk "+r+" sn":r+" sn"}
+async function ac(ne){try{await api("/api/ac",{ne});toast("Açıldı")}catch(e){toast(e.message)}}
+async function durdur(){try{await api("/api/durdur",{});toast("Durdurma istendi")}catch(e){toast(e.message)}}
+function kopyala(t){
+  const a=h("textarea",{value:t});document.body.append(a);a.select();
+  try{(navigator.clipboard&&navigator.clipboard.writeText(t))||document.execCommand("copy")}catch(e){try{document.execCommand("copy")}catch(_){}}
+  a.remove();toast("Kopyalandı");
+}
+async function anahtarKaydet(){
+  const v=$("kAnahtar").value.trim();if(!v)return toast("Anahtarı yapıştır");
+  try{toast("Deneniyor…");await api("/api/gemini_test",{anahtar:v});toast("✅ Anahtar çalışıyor, kaydedildi");$("kAnahtar").value="";tick()}catch(e){toast(e.message)}
+}
+function git(s){SAYFA=s;IMZA="";window.scrollTo(0,0);tick()}
+function yenile(){IMZA="";if(SON_D)sayfaCiz(SON_D)}
+function kurulumSatiri(k){
+  return h("div",{style:"margin:10px 0 0;padding-top:8px;border-top:1px dashed var(--line)"},
+    h("span",{style:"margin-right:12px"},(k.google?"✅":"⬜")+" Google"),h("span",{style:"margin-right:12px"},(k.gemini?"✅":"⬜")+" Yapay zekâ"),
+    KB("⚙️ Kurulum",()=>git("kurulum")));
+}
+function kurulum(d){
+  const k=d.kontrol,run=!!d.is.ad,s=d.sihirbaz;
+  return[GERI(),TITLE("⚙️ Kurulum (tek seferlik)"),
+    ADIM(1,k.google,"Google (YouTube) bağlantısı",
+      P(k.google?"Bağlısın.":(s.dosya?"Google dosyan hazır. Düğmeye bas, açılan pencerede hesabını seç.":"Düğmeye bas. Açılan sayfada “enchanted” projendeki “Masaüstü” istemcinin yanındaki ⬇ simgesine bas, sonra “JSON'u indir”e bas. Gerisini program yapar.")),
+      k.google?"":BTN(run?"⏳ Bekliyorum…":"🔗 Google'a bağlan",()=>isle("google_baglan"),run),
+      MUT("Gerekli: başlık/açıklama/etiketleri videona uygulamak ve kanalını düzeltmek için. 'Erişim engellendi' çıkarsa Google Cloud > Kitle > Test kullanıcıları'na kendi e-postanı ekle.")),
+    ADIM(2,k.gemini,"Yapay zekâ (Gemini) anahtarı — ücretsiz",
+      P(k.gemini?"Anahtar kayıtlı.":"Yapay zekâ anahtarı olmadan program basit bir akıllı şablon kullanır. Anahtarla gerçekten harika SEO ve video analizi olur."),
+      h("div",{className:"row"},KB("1️⃣ Anahtar sayfasını aç",()=>ac("gemini_anahtar"))),
+      MUT("Açılan sayfada Google hesabınla gir, “API anahtarı oluştur”a bas, çıkan uzun yazıyı kopyala."),
+      h("input",{id:"kAnahtar",type:"password",placeholder:"Anahtarı buraya yapıştır",style:"width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);margin:6px 0"}),
+      BTN("2️⃣ Kaydet ve dene",anahtarKaydet))];
+}
+function m2(d,kip){
+  const k=d.kontrol,s=d.sihirbaz,run=!!d.is.ad,o=d.ozet,nd=d.dil_sayisi||31,a=d.ayar||{},dn=d.deneme;
+  const kd=!!(d.kota&&d.kota.aktif);
+  const b=[GERI(),TITLE(kip==="yeni"?"🆕 Yeni videolarımı ayarla":"🛠️ Kanalımı düzelt")];
+  if(kd){const sa=Math.floor(d.kota.kalan_dk/60),dk=d.kota.kalan_dk%60;
+    b.push(h("div",{style:"background:var(--warn);border-radius:12px;padding:10px;margin:8px 0;line-height:1.55"},
+      h("b",{},"⏳ YouTube'un günlük limiti doldu."),h("br"),
+      "Türkiye saatiyle ",h("b",{},d.kota.saat)," civarı yenilenir (yaklaşık "+(sa?sa+" sa ":"")+dk+" dk sonra). O zamana kadar YouTube'a bakılamaz/yazılamaz; hiçbir şey bozulmadı, plan duruyor. Yarın aynı düğmeye bas.",h("br"),
+      KB("Limit bitti sanıyorum, yine de dene",()=>isle("kota_sifirla"))))}
+  const st=(s.opt_yapildi&&!s.plan_hazir)?4:(s.plan_hazir&&dn)?3:s.plan_hazir?2:1;
+  const ad=["İncele","Kontrol et","Uygula","Bitti"];
+  const son=(d.log||[]).slice(-1)[0];
+  const ok=d.son_uygulama;
+  const neOldu=[ "Henüz bir şey yapılmadı.",
+    o?("Program "+o.toplam+" videoya baktı. Hiçbir şey değişmedi."):"Program videolara baktı. Hiçbir şey değişmedi.",
+    dn?("1 video denendi: "+dn.baslik):"",
+    ok?(ok.ok+" video güncellendi"+(ok.hata?(", "+ok.hata+" videoda hata var (Kayıt'a bak)"):"")+"."):"Değişiklikler uygulandı."][st-1];
+  const simdi=["Aşağıdan yapmak istediğini seç.","Önizlemeye bak, sonra “Önce 1 video dene”ye bas.","Studio'da denenen videoya bak. Beğendiysen “Kalanını uygula”ya bas.","Studio'da kontrol et. Beğenmediysen “Geri al”a bas."][st-1];
+  const sonra=["Sana kısa bir özet gösterilir (hiçbir şey değişmez).","Sadece 1 video değişir. Beğenmezsen geri alırsın.","Diğer tüm videolar güncellenir.","İstersen yeni bir işlem başlatabilirsin."][st-1];
+  const pil=ad.map((t,i)=>{const n=i+1,su=n==st,hz=n<st;return h("span",{style:"padding:6px 12px;border-radius:999px;font-size:.9rem;margin:2px;display:inline-block;border:1px solid var(--line);"+(su?"background:var(--acc);color:#fff;font-weight:700":hz?"background:var(--ok)":"opacity:.55")},(hz?"✅ ":n+". ")+t)});
+  b.push(h("div",{style:"border:2px solid var(--acc);border-radius:14px;padding:12px;margin:8px 0;line-height:1.6"},
+    h("div",{style:"font-weight:700;font-size:1.1rem;margin-bottom:6px"},"📍 Adım "+st+"/4: "+ad[st-1]),
+    h("div",{style:"margin-bottom:8px"},...pil),
+    h("div",{},"✅ ",h("b",{},"Ne oldu: "),neOldu),
+    h("div",{},"👉 ",h("b",{},"Şimdi sen: "),simdi),
+    h("div",{className:"mut"},"⏭ ",h("b",{},"Sonra ne olacak: "),sonra),
+    run?h("div",{style:"background:var(--warn);border-radius:10px;padding:8px;margin-top:8px"},"⏳ Program şu an çalışıyor: ",h("b",{},d.is.ad),". Bitince düğmeler açılır. Kalan süre yukarıdaki çubukta yazar. ",KB("⏹ Durdur",()=>durdur())):
+      (son&&st>1?h("div",{className:"mut",style:"margin-top:6px"},"Son haber: "+String(son.m).slice(0,140)):"")));
+  if(!k.google){b.push(UYARI("⚠️ Bunun için önce Google'a bağlanmalısın."),BTN("⚙️ Kuruluma git",()=>git("kurulum")));return b}
+  if(!k.gemini)b.push(UYARI(h("span",{},"⚠️ Yapay zekâ anahtarı yok: ÇEVİRİ (dil ekleme) çalışmaz. ",KB("⚙️ Anahtar ekle",()=>git("kurulum")))));
+  RUNSON=run;
+  const calis=t=>run?"⏳ Çalışıyor…":(kd?"⏳ Limit dolu":t);
+  const kapali=run||kd;
+  if(st==1&&kip==="yeni"){
+    b.push(BTN(calis("🔎 Yeni ve paylaşılmamış videoları bul + ayarla"),()=>isle("opt_yeni"),kapali,"p"),
+      MUT("Sadece YENİ ve ayarı eksik videoları bulur: yüklenmekte olan, zamanlanmış ve son 14 günde yüklenen (gizli, liste dışı veya açık) videolar; etiketi, açıklaması, dili veya çevirisi eksik olanlar. Her biri için başlık, açıklama, etiket, kategori ve dilleri hazırlar. Eski veya zaten ayarlı videolara dokunmaz. Önce özet ve 1 video denemesi gösterilir."));
+  }else if(st==1){
+    b.push(BTN(calis("🚀 Dilleri tamamla + 1 video dene (önerilen)"),()=>isle("opt_hizli"),kapali,"p"),
+      MUT("Tek tık: dili EN AZ olan videoları bulur, 1 videoya uygular. Sen Studio'da bakarsın, beğenirsen kalanını uygularsın. Metne dokunmaz."),
+      h("div",{style:"font-weight:700;margin:14px 0 2px"},"Başka bir şey yapmak istersen:"),
+      BTN(calis("✍️ Sadece SEO düzelt (diller hariç)"),()=>isle("opt_seo"),kapali,"s"),
+      MUT("Başlık, açıklama, etiket. Çevirilere ve dil ayarına HİÇ dokunmaz. Gemini çeviri limiti harcamaz."),
+      BTN(calis("🔍 Tam SEO + diller"),()=>isle("opt_analiz"),kapali,"s"),
+      MUT("SEO'yu ve dilleri birlikte yapar. 10-40 dk sürebilir."));
+  }else if(st==2){
+    if(o){b.push(h("div",{style:"background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0;line-height:1.7"},
+      "📊 "+o.toplam+" video",h("br"),
+      "✍️ "+o.degisen+" video yeniden yazılacak",h("br"),
+      "🌍 "+o.sadece_dil+" videoya sadece dil eklenecek",h("br"),
+      "⏸ "+(o.toplam-o.degisen-o.sadece_dil)+" video dokunulmadan kalacak",h("br"),
+      ...((o.gizli||o.listedisi||o.zamanli)?["🔒 Gizli "+o.gizli+" · 🔗 Liste dışı "+o.listedisi+" · 🕒 Zamanlı "+o.zamanli,h("br")]:[]),
+      ...(d.mod==="seo"?["🔒 Diller ve çeviriler olduğu gibi kalacak (diller hariç mod)",h("br")]:[
+        "🌐 Dil sayısı: ortalama "+o.dil_ort+", en az "+o.dil_min+(o.dil_az?" ⚠️ ("+o.dil_az+" videoda az)":""),h("br"),"✅ 33+ dili tam olan: "+(o.dil_tam||0)+"/"+o.toplam+" video",h("br"),
+        "🇺🇸 Her videoda varsayılan dil ABD İngilizcesi olacak",h("br")]),
+      "📶 Tahmini YouTube kotası: ~"+((o.degisen+o.sadece_dil)*50)+" / 10.000 birim"))}
+    b.push(BTN("👀 Önizlemeyi aç (eski ↔ yeni)",()=>ac("onizleme"),false,"s"),
+      BTN(calis("🧪 Önce 1 video dene"),()=>isle("opt_deneme"),kapali,"p"),
+      h("details",{style:"margin:6px 0"},h("summary",{style:"cursor:pointer"},"Denemeden hepsini uygula (önerilmez)"),BTN(calis("✅ Hepsini uygula"),()=>{if(confirm("Denemeden hepsi uygulansın mı?"))isle("opt_uygula")},kapali,"s")),
+      KB("❌ Vazgeç, baştan başla",()=>isle("opt_iptal")));
+  }else if(st==3){
+    b.push(BTN("🔗 Studio'da denenen videoya bak",()=>ac("deneme_studio"),false,"s"),
+      BTN(calis("✅ Beğendim, kalanını uygula"),()=>isle("opt_uygula"),kapali,"p"));
+  }else{
+    b.push(BTN("🔁 Başka bir işlem yap (diller / yeni videolar)",()=>{isle("opt_sifirla")},run,"s"));
+  }
+  if(s.opt_yapildi||dn)b.push(h("div",{style:"margin:10px 0"},KB("↩️ Geri al (her şey eski hâline döner)",()=>{if(confirm("Uygulanan değişiklikler geri alınsın mı?"))isle("opt_geri")})));
+    const mn=h("input",{type:"text",value:a.muzik_notu||"",placeholder:"Örn: soft piano, lofi, doğa sesleri (isteğe bağlı)",style:"width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);margin:4px 0"});
+  const muz=h("textarea",{rows:3,value:a.muzik_atif||"",placeholder:"Örn: Music: Parça Adı by Sanatçı (lisans/kaynak)",style:"width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);margin:4px 0"});muz.value=a.muzik_atif||"";
+  const mpk=h("textarea",{rows:3,placeholder:"Her satıra bir parça: Parça Adı - Sanatçı\nBelli videoya özel: başlıktan bir kelime | Parça Adı - Sanatçı",style:"width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);margin:4px 0"});mpk.value=a.muzik_parcalar||"";
+  const zm=h("input",{type:"checkbox",checked:!!a.zamanla,style:"width:auto;display:inline-block;margin:0 8px 0 0;vertical-align:middle"});
+  zm.onchange=()=>api("/api/ayar",{zamanla:zm.checked}).then(()=>toast(zm.checked?"Zamanlama açıldı":"Zamanlama kapandı"));
+  const sec=(h("details",{style:"margin:8px 0"},h("summary",{style:"cursor:pointer;font-weight:600"},"⚙️ Seçenekler (isteğe bağlı)"),
+    P("🎵 Videolara Studio'dan eklediğin müziğin türü: YouTube bunu programa söylemiyor, sen yazarsan SEO'ya katılır."),mn,
+    KB("Müzik notunu kaydet",()=>api("/api/ayar",{muzik_notu:mn.value}).then(()=>toast("Kaydedildi"))),
+    h("label",{style:"display:block;margin:10px 0"},zm,"⏰ Gizli ve hiç zamanlanmamış videoları en iyi saatlere zamanla (günde en fazla 1)"),
+    P("🎵 Müzik atıf metni (sadece açıklamasında atıf OLMAYAN videolara eklenir; açıklamada “Music:” satırı olan videoların atfı olduğu gibi korunur):"),muz,
+    KB("Atıf metnini kaydet",()=>api("/api/ayar",{muzik_atif:muz.value}).then(()=>toast("Kaydedildi"))),
+    P("🎵 Kullandığın müzik parçaları (Studio'daki parça adı - sanatçı). Program internetten LİSANSINI araştırır; atıf gerekiyorsa resmi metni açıklamaya ekler. Doğrulayamazsa UYDURMAZ, sana söyler:"),mpk,
+    ROW(KB("Parçaları kaydet",()=>api("/api/ayar",{muzik_parcalar:mpk.value}).then(()=>toast("Kaydedildi"))),KB("🔎 Atıfları şimdi araştır",()=>api("/api/ayar",{muzik_parcalar:mpk.value}).then(()=>isle("muzik_ara")))),
+    MUT("Kapalıyken gizli videolar gizli kalır. Liste dışı videoların görünürlüğüne dokunulmaz.")));
+    b.push(h("details",{style:"margin:12px 0"},h("summary",{style:"cursor:pointer;font-weight:700"},"⚙️ Ayarlar (gerekmedikçe açma)"),sec));
+  b.push(MUT("Kanalın en çok izlenen videolarının metnine dokunulmaz; sadece dilleri tamamlanır. Hiçbir şey sen onaylamadan değişmez."));
+  return b;
+}
+
+function m1(d){
+  const k=d.kontrol,run=!!d.is.ad,pk=d.paket,bek=d.bekleyenler||[];
+  const bekliyor=!!pk&&bek.some(x=>x.slug===pk.slug),tamam=!!pk&&!bekliyor;
+  const b=[GERI(),TITLE("🎬 Hazır videom var")];
+  if(!k.google)b.push(UYARI(h("span",{},"⚠️ Google bağlı değil: paketi hazırlarım ama ayarları videona uygulayamam. ",KB("Önce kurulum",()=>git("kurulum")))));
+  if(!k.gemini)b.push(MUT("ℹ️ Yapay zekâ anahtarı yok: basit analiz yapılır. Daha iyisi için Kurulum'dan ekle."));
+  const sec=h("input",{type:"file",accept:"video/*",style:"display:none"});sec.onchange=()=>m1Sec(sec);
+  const lbl=h("label",{className:"btn",style:"display:block;text-align:center;margin:6px 0"},M1.file?("📁 "+M1.file.name):"📁 Videonu seç (bilgisayarından)",sec);
+  const onizle=M1.kareler.slice(0,3).map(u=>h("img",{src:u,style:"width:32%;border-radius:8px;margin:2px 1%"}));
+  const tema=h("input",{type:"text",value:M1.tema,placeholder:"Konu (isteğe bağlı) örn: rainy cabin fireplace",style:"width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);margin:4px 0"});tema.oninput=()=>{M1.tema=tema.value};
+  const sure=h("input",{type:"number",value:M1.sure,min:1,style:"width:90px;padding:8px;border-radius:10px;border:1px solid var(--line)"});sure.oninput=()=>{M1.sure=parseFloat(sure.value)||60};
+  b.push(ADIM(1,!!M1.file,"Videonu seç",lbl,h("div",{},...onizle),M1.hata?UYARI(M1.hata):"",
+      M1.file?h("div",{},"⏱️ Süre (dakika): ",sure):"",tema,
+      MUT("Videon yüklenmez; sadece birkaç küçük kare analiz için kullanılır.")));
+  b.push(ADIM(2,!!pk,"Yapay zekâ analiz etsin",
+      pk?"":BTN(run?"⏳ Çalışıyor…":"🧠 Analiz et ve paketi hazırla",m1Analiz,run||!M1.file),
+      pk?h("div",{},
+        P("🎯 Konu: "+pk.theme+" · tür: "+pk.kind+" · "+(pk.kaynak==="gemini"?"yapay zekâ yazdı":"akıllı şablon")),
+        MUT("Başlık seç (3 seçenek):"),
+        ...pk.titles.map((t,i)=>h("label",{style:"display:block;padding:6px 0"},h("input",{type:"radio",name:"bs",checked:t===pk.title,style:"width:auto;display:inline-block;margin:0 8px 0 0;vertical-align:middle",onchange:()=>baslikSec(pk.slug,i)}),t)),
+        MUT("SEO puanı: başlık "+pk.baslik_puan+"/100 · açıklama "+pk.aciklama_puan+"/100 · "+pk.tags.length+" etiket"+(pk.dil?" · "+pk.dil+" dilde çeviri":"")),
+        KUTU("Açıklama",pk.description),KUTU("Etiketler",pk.tags.join(", ")),
+        KUTU("🎵 Müzik önerisi (Studio > Ses kitaplığı)","Tür: "+pk.muzik.tur+"\nAra: "+pk.muzik.ara+"\nTempo: "+pk.muzik.tempo+"\nNerede: "+pk.muzik.yer),
+        ROW(KOPYA("📋 Açıklamayı kopyala",pk.description),KOPYA("📋 Etiketleri kopyala",pk.tags.join(", "))),
+        KB("🔄 Yeniden analiz",()=>ac("paket_temizle").then(()=>{tick()}))):""));
+  b.push(ADIM(3,tamam&&!run,"Studio'ya yükle: ayarları program yapar",
+      !pk?MUT("Önce analiz bitsin."):(tamam?h("div",{},P("✅ Başlık, açıklama, etiketler, küçük resim, çeviriler, oynatma listesi ve yayın zamanı uygulandı."),BTN("🔄 Başka video",()=>{M1.file=null;M1.kareler=[];M1.tema="";M1.hata="";ac("paket_temizle").then(()=>{yenile();tick()})},false,"s")):
+        h("div",{},P(bekliyor&&run?"⏳ Yüklemeni bekliyorum. Videonu Studio'ya sürükle-bırak yap. DOSYA ADINI DEĞİŞTİRME: "+pk.video:"Düğmeye bas: Studio açılır. Videonu sürükle-bırak yap, dosya adını değiştirme."),
+          BTN(run?"⏳ Bekliyorum…":"🎬 YouTube Studio'yu aç ve yüklemeyi bekle",()=>{ac("studio");isle("yayin_bekle")},run),
+          MUT("Yüklediğin an program videoyu kendisi bulur ve her şeyi uygular (video özel yüklenir, zamanlanan saatte yayınlanır). Bunun için Google bağlı olmalı.")))));
+  if(bek.length)b.push(MUT("Bekleyen işler: "),...bek.map(x=>h("div",{style:"font-size:.9rem"},x.title.slice(0,60)+" ",KB("✕ iptal",()=>bekleyenIptal(x.slug)))));
+  return b;
+}
+function m3(d){
+  const k=d.kontrol,run=!!d.is.ad,idea=d.fikir,klip=(d.klipler||[]).length,hz=d.hazir,bek=d.bekleyenler||[];
+  const slug=hz?hz.klasor.split(/[\\/]/).pop():"",bekliyor=!!hz&&bek.some(x=>x.slug===slug),bitti=!!hz&&!bekliyor;
+  const b=[GERI(),TITLE("💡 Fikirle video yap")];
+  if(!k.google)b.push(UYARI(h("span",{},"⚠️ Google bağlı değil: video hazırlanır ama ayarlar otomatik uygulanamaz. ",KB("Kurulum",()=>git("kurulum")))));
+  b.push(ADIM(1,!!idea,"Fikir ve tüm paket",
+    !idea?h("div",{},P("Program tema seçer ve hazırlar: görsel istemi, video istemleri, müzik önerisi ve SEO."),BTN(run?"⏳ Çalışıyor…":"💡 Fikir üret",()=>isle("fikir"),run)):
+    h("div",{},P("🎯 Tema: "+idea.theme),MUT(idea.why_tr||""),
+      KUTU("🖼️ Görsel istemi",idea.image_prompt),KOPYA("📋 Görsel istemini kopyala",idea.image_prompt),
+      KUTU("🎞️ Video istemi 1",(idea.video_prompts||[""])[0]),KOPYA("📋 Kopyala",(idea.video_prompts||[""])[0]),
+      KUTU("🎞️ Video istemi 2",(idea.video_prompts||["",""])[1]||""),KOPYA("📋 Kopyala",(idea.video_prompts||["",""])[1]||""),
+      idea.muzik?KUTU("🎵 Müzik (Studio > Ses kitaplığı)","Tür: "+idea.muzik.tur+"\nAra: "+idea.muzik.ara+"\nTempo: "+idea.muzik.tempo):"",
+      idea.seo?h("div",{},KUTU("🔎 SEO başlıkları (başlık "+idea.seo.baslik_puan+"/100, açıklama "+idea.seo.aciklama_puan+"/100)",idea.seo.titles.join("\n")),KUTU("Açıklama",idea.seo.description),KUTU("Etiketler",idea.seo.tags.join(", "))):"",
+      KB("🔄 Başka fikir",()=>isle("fikir")))));
+  b.push(ADIM(2,false,"Görseli üret",P("Görsel istemini kopyala, Gemini'de (ya da sevdiğin görsel aracında) 16:9 bir görsel üret.")));
+  b.push(ADIM(3,klip>0,"Klibi üret ve yükle ("+klip+" klip yüklü)",
+    P("Görselini Google Flow'a (veya Kling / Dreamina) ver, video istemini yapıştır, 8 saniyelik video üret, indir, buraya yükle. 2-3 klip daha güzel olur."),
+    ROW(h("label",{className:"btn",style:"text-align:center"},"🎞️ Klip yükle",(()=>{const i=h("input",{type:"file",accept:"video/*",multiple:true,style:"display:none"});i.onchange=()=>klipYukle(i);return i})()),
+        KB("🔎 Google Flow'u ara",()=>ac("flow_ara")))));
+  b.push(ADIM(4,!!hz,"Videoyu birleştir (müziksiz, doğal sesle)",h("div",{},"⏱️ Uzunluk: ",sureSecici(d)),
+    BTN(run?"⏳ Çalışıyor…":"🎬 Birleştir ve hazırla",()=>isle("uret_yayin"),run||klip===0),(klip===0&&!hz)?MUT("Önce en az 1 klip yükle."):""));
+  b.push(ADIM(5,bitti,"Studio'ya yükle: ayarlar otomatik",
+    !hz?MUT("Video hazır olunca burada devam edersin."):(bitti?P("✅ Tüm ayarlar uygulandı (başlık, açıklama, etiketler, küçük resim, çeviriler, oynatma listesi, yayın zamanı)."):
+      P(run?"⏳ Yüklemeni bekliyorum: videoyu Studio'ya sürükle-bırak yap, dosya adını değiştirme. Yükleyince her şeyi uygularım.":"Video hazır. Studio'ya yükle."))));
+  return b;
+}
+function m4(d){
+  const k=d.kontrol,run=!!d.is.ad,klip=(d.klipler||[]).length,a=d.ayar||{};
+  const b=[GERI(),TITLE("🤖 Tam otomatik")];
+  b.push(MUT("Havuzdaki kliplerden her gün: klibe bakar, konuyu bulur, videoyu yapar, SEO'yu hazırlar, sen Studio'ya yükleyince ayarları uygular. Yapay zekâ klip üretimi ücretsiz bir yolla otomatikleşemediği için klipleri sen toplu üretip havuza koyarsın (bir hafta için 14-21 klip)."));
+  if(!k.google)b.push(UYARI(h("span",{},"⚠️ Google bağlı değil: ayarlar uygulanamaz. ",KB("Kurulum",()=>git("kurulum")))));
+  if(!k.gemini)b.push(MUT("ℹ️ Yapay zekâ anahtarı yok: klibe bakamaz, dosya adından tema bulur. Kurulum'dan anahtar ekle."));
+  b.push(ADIM(1,klip>0,"Klip havuzu: "+klip+" klip (≈ "+Math.floor(klip/3)+" günlük)",
+    ROW(h("label",{className:"btn",style:"text-align:center"},"🎞️ Havuza klip ekle",(()=>{const i=h("input",{type:"file",accept:"video/*",multiple:true,style:"display:none"});i.onchange=()=>klipYukle(i);return i})()),
+        KB("🔎 Google Flow'u ara",()=>ac("flow_ara"))),MUT("Klip istemi için 'Fikirle video yap' sayfasındaki istemleri kullan.")));
+  b.push(ADIM(2,false,"Bugünün videosunu otomatik yap",h("div",{},"⏱️ Uzunluk: ",sureSecici(d)),
+    BTN(run?"⏳ Çalışıyor…":"🤖 Başlat",()=>isle("oto_gun"),run)));
+  const acik=!!a.otomatik,saat=h("input",{type:"time",value:a.otomatik_saat||"09:00",style:"padding:8px;border-radius:10px;border:1px solid var(--line)"});
+  b.push(ADIM(3,acik,"Her gün kendiliğinden başlasın",
+    h("div",{},"Saat: ",saat),BTN(acik?"⏸ Otomatiği kapat":"▶ Her gün otomatik yap",()=>otoKaydet(!acik,saat.value),false,acik?"s":"p"),
+    MUT("Program açık ve bilgisayar uyanıkken çalışır. Havuz boşsa fikir hazırlar ve senden klip ister.")));
+  return b;
+}
+async function m1Sec(inp){
+  const f=inp.files[0];if(!f)return;
+  M1.file=f;M1.kareler=[];M1.hata="";M1.sure=60;yenile();
+  try{toast("Videodan kareler alınıyor…");const r=await kareAl(f);M1.kareler=r.kareler;M1.sure=Math.max(1,Math.round(r.sure*10)/10);toast("✅ Kareler alındı")}
+  catch(e){M1.hata=e.message+". Konuyu aşağıya yaz ve süreyi kontrol et."}
+  yenile();
+}
+async function m1Analiz(){
+  if(!M1.file)return toast("Önce videoyu seç");
+  try{await api("/api/paket",{ad:M1.file.name,sure:M1.sure,kareler:M1.kareler,tema:M1.tema});toast("Analiz başladı");tick()}catch(e){toast(e.message)}
+}
+async function klipYukle(inp){
+  const fs=[...inp.files];if(!fs.length)return;
+  for(const f of fs){
+    try{toast("Yükleniyor: "+f.name+" …");
+      const r=await fetch("/api/klip_yukle?ad="+encodeURIComponent(f.name),{method:"POST",headers:{"X-Pin":PIN},body:f});
+      const j=await r.json();if(!r.ok)throw new Error(j.hata);toast("✅ Klip yüklendi: "+f.name)
+    }catch(e){toast(e.message);break}
+  }
+  inp.value="";tick();
+}
+// Tarayicida videodan kare al (video sunucuya yuklenmez, sadece kucuk kareler gider)
+async function kareAl(file,n){
+  n=n||6;const url=URL.createObjectURL(file),v=document.createElement("video");
+  v.muted=true;v.preload="auto";v.src=url;
+  await new Promise((res,rej)=>{v.onloadedmetadata=res;v.onerror=()=>rej(new Error("Tarayıcı bu videoyu açamadı"));setTimeout(()=>rej(new Error("Video açılmadı (zaman aşımı)")),20000)});
+  const d=v.duration,c=document.createElement("canvas");c.width=640;c.height=360;const g=c.getContext("2d"),out=[];
+  for(let i=0;i<n;i++){
+    v.currentTime=d*(0.08+0.84*i/(n-1));
+    await new Promise(r=>{v.onseeked=r;setTimeout(r,8000)});
+    g.drawImage(v,0,0,640,360);out.push(c.toDataURL("image/jpeg",0.8));
+  }
+  URL.revokeObjectURL(url);return{kareler:out,sure:d/60};
+}
+async function baslikSec(slug,i){try{await api("/api/ac",{ne:"baslik_sec",slug,i});tick()}catch(e){toast(e.message)}}
+async function bekleyenIptal(slug){try{await api("/api/ac",{ne:"bekleyen_iptal",slug});toast("İptal edildi");tick()}catch(e){toast(e.message)}}
+function bip(){try{const c=new(window.AudioContext||window.webkitAudioContext)();[660,880].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;o.connect(g);g.connect(c.destination);g.gain.value=.15;o.start(c.currentTime+i*.25);o.stop(c.currentTime+i*.25+.2)})}catch(e){}}
+async function otoKaydet(acik,saat){try{await api("/api/ayar",{otomatik:acik,otomatik_saat:saat||"09:00"});toast(acik?"Her gün otomatik açıldı":"Otomatik kapatıldı");tick()}catch(e){toast(e.message)}}
+function sureSecici(d){
+  const s=h("select",{onchange:function(){$("aSure").value=this.value;kaydetAyar()}});
+  [...$("aSure").options].forEach(o=>s.append(h("option",{value:o.value},o.textContent)));s.value=$("aSure").value;return s;
+}
+async function kaydetAyar(){
+  try{await api("/api/ayar",{gunler:$("aGun").value,diller:$("aDil").value,otomatik:$("aOto").checked,otomatik_saat:$("aSaat").value||"09:00",oto_gorsel_gpu:$("aGpu").checked,sure:$("aSure").value});toast("Kaydedildi")}catch(e){toast(e.message)}
+}
+async function telegram(islem){
+  try{const j=await api("/api/telegram",{token:$("tTok").value,islem});toast(j.mesaj||"Tamam");tick()}catch(e){toast(e.message)}
+}
+async function istemKopyala(){try{const j=await api("/api/ac",{ne:"istem"});kopyala(j.metin||"")}catch(e){toast(e.message)}}
+async function hazirKapat(){try{await api("/api/ac",{ne:"hazir_kapat"});tick()}catch(e){toast(e.message)}}
+async function bilgiKopyala(){try{const j=await api("/api/ac",{ne:"bilgi"});kopyala(j.metin||"")}catch(e){toast(e.message)}}
+async function yukle(inp){
+  const f=inp.files[0];if(!f)return;
+  try{
+    const r=await fetch("/api/gorsel?ad="+encodeURIComponent(f.name),{method:"POST",headers:{"X-Pin":PIN},body:f});
+    const j=await r.json();if(!r.ok)throw new Error(j.hata);
+    toast("Görsel yüklendi: "+j.dosya);tick();
+  }catch(e){toast(e.message)}
+  inp.value="";
+}
+async function kaydetAnahtar(){
+  try{await api("/api/anahtar",{gemini:$("kGem").value,freesound:$("kFs").value});$("kGem").value="";$("kFs").value="";toast("Anahtarlar kaydedildi");tick()}catch(e){toast(e.message)}
+}
+
+function kotaKutu(d){
+  const kd=!!(d.kota&&d.kota.aktif);if(!kd)return null;
+  const sa=Math.floor(d.kota.kalan_dk/60),dk=d.kota.kalan_dk%60;
+  return h("div",{style:"background:var(--warn);border-radius:12px;padding:10px;margin:8px 0;line-height:1.55"},
+    h("b",{},"⏳ YouTube'un günlük limiti doldu."),h("br"),
+    "Türkiye saatiyle ",h("b",{},d.kota.saat)," civarı yenilenir (yaklaşık "+(sa?sa+" sa ":"")+dk+" dk sonra). O zamana kadar YouTube'a bakılamaz/yazılamaz; hiçbir şey bozulmadı. Yarın aynı düğmeye bas.",h("br"),
+    KB("Limit bitti sanıyorum, yine de dene",()=>isle("kota_sifirla")));
+}
+function ana(d){
+  const k=d.kontrol,kart=(emoji,baslik,alt,fn)=>h("button",{className:"p",style:"width:100%;text-align:left;padding:14px 16px;margin:7px 0;font-size:1.05rem",onclick:fn},
+    h("div",{style:"font-size:1.15rem"},emoji+" "+baslik),h("div",{style:"font-weight:400;font-size:.9rem;margin-top:3px;opacity:.95"},alt));
+  const bol=t=>h("div",{style:"font-weight:700;margin:16px 0 2px;opacity:.8"},t);
+  return[TITLE("Ne yapmak istiyorsun?"),kotaKutu(d),
+    bol("📺 KANALIM İÇİN — zaten yüklü videolarım var"),
+    kart("🆕","Yeni videolarımı ayarla","Yeni yüklediğin ve ayarı yapılmamış videoların (yüklenmekte olan, gizli, liste dışı, zamanlı) başlık, açıklama, etiket, kategori ve dillerini yapar. Eski videolara dokunmaz.",()=>git("yeni")),
+    kart("🛠️","Tüm kanalı düzelt","Bütün videoların dilleri ve SEO'su. Adım adım gösterir; sen onaylamadan hiçbir şey değişmez.",()=>git("m2")),
+    kart("🖼️","Küçük resimler (kapak)","Videoların kanca yazılı küçük resimlerini hazırlar; sen bakıp beğenirsen yükler. Geri alınabilir.",()=>git("kapaklar")),
+    (d.plan&&d.plan.var)?kart("📋","Hazır planı uygula","Claude'un hazırladığı plan dosyasını (claude_plani_*.json) kanala yazar. Önce farkı gösterir, geri alınabilir.",()=>git("plan")):"",
+    bol("🎬 YENİ VİDEO İÇİN — video hazırlamak istiyorum"),
+    kart("🎬","Hazır videom var","Videonu seç; program yapay zekâyla inceler, Studio'ya yüklediğinde tüm ayarlarını yapar.",()=>git("m1")),
+    kart("💡","Fikirle video yap","Fikir, görsel istemi, video istemi, müzik ve SEO'yu hazırlar.",()=>git("m3")),
+    kart("🤖","Tam otomatik","Klip havuzundan her gün video hazırlar ve ayarlarını yapar.",()=>git("m4")),
+    kurulumSatiri(k)];
+}
+function kapaklar(d){
+  const k=d.kontrol,run=!!d.is.ad,kd=!!(d.kota&&d.kota.aktif),kapali=run||kd;
+  const calis=t=>run?"⏳ Çalışıyor…":(kd?"⏳ Limit dolu":t);
+  const galeri=h("div",{});
+  const galeriYukle=()=>fetch("/api/kapak_resim",{headers:{"X-Pin":PIN}}).then(r=>r.json()).then(j=>{galeri.innerHTML="";(j.liste||[]).forEach(x=>{const im=h("img",{style:"width:100%;border-radius:8px",loading:"lazy"});fetch("/api/kapak_resim?id="+x.id,{headers:{"X-Pin":PIN}}).then(r=>r.blob()).then(bl=>{im.src=URL.createObjectURL(bl)});galeri.appendChild(h("div",{style:"display:inline-block;width:31%;margin:1%;vertical-align:top;font-size:.75rem"},im,(x.puan?x.puan+"/10 · ":"")+x.baslik.slice(0,40)))});if(!(j.liste||[]).length)galeri.textContent="Henüz hazır kapak yok."});
+  const b=[GERI(),TITLE("🖼️ Küçük resimler (kanca kapak)"),kotaKutu(d)];
+  if(!k.google)return b.concat([UYARI("⚠️ Önce Google'a bağlanmalısın."),BTN("⚙️ Kuruluma git",()=>git("kurulum"))]);
+  b.push(MUT("Yapay zekâ videonun karesini inceler, sahneye özel bir istem yazar, resmi yeniden çizer ve başlığı yazar. Her video için 3 seçenek çıkar: A (yüklenen; yapay zekâ yazısı), B (zarif yazı), C (yazısız, saf resim). Sen onaylamadan YouTube'a hiçbir şey gitmez."));
+  b.push(ADIM(1,false,"Hazırla",
+    BTN(calis("🖼️ Yeni videoların kapaklarını hazırla"),()=>isle("kapak_yeni"),kapali,"p"),
+    MUT("Yeni videolar; yeni yoksa en son 6 video. Bilgisayarında hazırlanır, YouTube'a yüklenmez."),
+    h("details",{style:"margin:8px 0"},h("summary",{style:"cursor:pointer;font-weight:600"},"⚙️ Gelişmiş (isteğe bağlı)"),
+      BTN(calis("🖼️ TÜM videoların kapaklarını hazırla"),()=>isle("kapak_hepsi"),kapali,"s"),MUT("Kanaldaki bütün videolar için (uzun sürer, çok kota harcar)."),
+      BTN(calis("🔎 Mevcut kapakları puanla (rapor)"),()=>isle("kapak_rapor"),kapali,"s"),MUT("Şu anki kapaklarına 1-10 puan verir. Hiçbir şey değişmez."),
+      ROW(KB("📂 Kendi videomu koy",()=>ac("kapak_girdi")),KB("👀 Kapaklar klasörü",()=>ac("kapaklar"))),MUT("Kendi videonu klasöre koyarsan onun karesini kullanır."))));
+  b.push(ADIM(2,false,"Bak ve beğen",KB("👀 Hazır kapakları göster",galeriYukle),galeri));
+  b.push(ADIM(3,false,"Beğendiysen YouTube'a yükle",
+    BTN(calis("⬆️ Hazır kapakları YouTube'a yükle"),()=>isle("kapak_yukle"),kapali,"p"),
+    MUT("Sadece A yüklenir. B ve C, Studio'da 'Test ve Karşılaştır' için kapaklar klasöründe durur."),
+    KB("↩️ Yüklenenleri geri al",()=>{if(confirm("Yüklenen kapaklar eski hâline dönsün mü?"))isle("kapak_geri")}),MUT("Eski kapaklar kayıtlıdır, geri alınabilir.")));
+  return b;
+}
+function plan(d){
+  const k=d.kontrol,run=!!d.is.ad,kd=!!(d.kota&&d.kota.aktif),p=d.plan||{},kapali=run||kd;
+  const calis=t=>run?"⏳ Çalışıyor…":(kd?"⏳ Limit dolu":t);
+  const b=[GERI(),TITLE("📋 Hazır planı uygula"),kotaKutu(d)];
+  if(!k.google)return b.concat([UYARI("⚠️ Önce Google'a bağlanmalısın."),BTN("⚙️ Kuruluma git",()=>git("kurulum"))]);
+  b.push(P(p.var?("Plan dosyası: "+p.ad+" ("+p.sayi+" video)"):"Plan dosyası bulunamadı. claude_plani_7.json dosyasını program klasörüne koy."));
+  if(p.var)b.push(
+    BTN(calis("1) 👀 Önce farka bak (hiçbir şey yazılmaz)"),()=>isle("plan_kuru"),kapali,"s"),
+    BTN(calis("2) ✅ Planı kanala uygula"),()=>{if(confirm("Plan kanala yazılsın mı? (Önce yedek alınır, sonra geri alabilirsin.)"))isle("plan_uygula")},kapali,"p"),
+    h("div",{style:"margin:8px 0"},KB("↩️ Geri al (eski hâline döndür)",()=>{if(confirm("Plan öncesi hâle dönülsün mü?"))isle("plan_geri")})),
+    MUT("Sadece başlık, açıklama ve etiket yazılır. Çeviriler ve diğer ayarlar değişmez. 'Test ve Karşılaştır' denemesi olan videolarda başlık değişmez."));
+  if(p.rapor)b.push(KUTU("Son rapor",p.rapor));
+  return b;
+}
+function sayfaCiz(d){
+  const k=d.kontrol,run=!!d.is.ad;
+  if(oncekiOpt===false&&d.sihirbaz.opt_yapildi)toast("✅ Kanalın düzeltildi!");
+  oncekiOpt=d.sihirbaz.opt_yapildi;
+  const imza=JSON.stringify([SAYFA,run,d.is.ad,k.google,k.gemini,d.sihirbaz,d.ozet,d.dil_sayisi,d.anahtarlar,d.son_uygulama,d.deneme,d.mod,
+    d.kota&&[d.kota.aktif,d.kota.saat,Math.floor((d.kota.kalan_dk||0)/10)],d.plan&&[d.plan.var,d.plan.ad,(d.plan.rapor||"").length],
+    d.paket&&[d.paket.slug,d.paket.title],(d.bekleyenler||[]).map(x=>x.slug),d.fikir&&[d.fikir.theme,d.fikir.seo&&d.fikir.seo.titles&&d.fikir.seo.titles[0]],
+    (d.klipler||[]).length,d.hazir&&d.hazir.t,d.ayar&&[d.ayar.otomatik,d.ayar.otomatik_saat,d.ayar.sure,d.ayar.muzik_notu,d.ayar.zamanla],
+    M1.file&&M1.file.name,M1.kareler.length,M1.hata,M1.sure]);
+  if(imza===IMZA)return;IMZA=imza;
+  const f={ana,kurulum,m1,m2,m3,m4,plan,kapaklar,yeni:d=>m2(d,"yeni")}[SAYFA]||ana;
+  $("sayfa").replaceChildren(...f(d).filter(x=>x!==""&&x!=null));
+}
+function render(d){
+  SON_D=d;
+  const run=!!d.is.ad,el=$("simdi");
+  sayfaCiz(d);
+  $("surum").textContent="Sürüm "+(d.surum||"?");
+  {const r=d.ilerleme||{},k=$("ilr");if(run&&r.toplam>0){const gec=Math.max(0,Date.now()/1000-r.t0),b=Math.min(r.biten,r.toplam),y=Math.round(100*b/r.toplam);let kal="hesaplanıyor…";{let s=null;if(b>=1&&gec>5)s=Math.round(gec/b*(r.toplam-b));else if(r.tahmin>0)s=Math.round(r.tahmin*(r.toplam-b));if(s!==null){kal=(b<1?"≈ ":"~")+(s>=3600?Math.floor(s/3600)+" sa "+Math.round(s%3600/60)+" dk":s>=90?Math.round(s/60)+" dk":s+" sn");const bt=new Date(Date.now()+s*1000);kal+=" (saat "+bt.getHours()+":"+String(bt.getMinutes()).padStart(2,"0")+" civarı biter)"+(b<1?" · tahmini":"")}}k.style.display="";$("ilrYazi").textContent=r.ad+": "+b+"/"+r.toplam+" (%"+y+") · Kalan "+kal;$("ilrCubuk").style.width=y+"%"}else k.style.display="none"}
+  const hz=d.hazir;$("hazir").style.display=hz?"":"none";
+  if(hz){$("hazirBaslik").textContent=hz.baslik;$("hazirZaman").textContent="Hazırlandı: "+new Date(hz.t*1000).toLocaleString("tr-TR");if(bipHazir&&hz.t!==bipT){bip();document.title="✅ Video hazır!"}bipT=hz.t}
+  oncekiCalisiyor=run;bipHazir=true;
+  if(!ayarYuklendi&&d.ayar){const a=d.ayar;$("aGun").value=a.gunler;$("aDil").value=a.diller;$("aOto").checked=a.otomatik;$("aSaat").value=a.otomatik_saat;$("aGpu").checked=a.oto_gorsel_gpu;$("aSure").value=a.sure||"otomatik";ayarYuklendi=true}
+  $("tel").replaceChildren(d.telefon?h("div",{className:"box"},"📱 Telefondan (aynı Wi-Fi): "+d.telefon.adres+"\nPIN: "+d.telefon.pin):h("span"));
+  $("simdiKart").style.display=run?"":"none";
+  $("takildi").style.display=(run&&d.is.sn>(window.TAKILDI_SN||480))?"":"none";
+  if(run){el.replaceChildren(h("div",{style:"font-size:1.1rem"},"⏳ "+d.is.ad+" · "+sureYaz(d.is.sn)),h("div",{className:"bar"},h("i")),
+    h("div",{className:"mut"},(d.is.adim||"")+(d.is.sira?" · sırada "+d.is.sira:"")),
+    h("div",{className:"mut"},"Pencereyi kapatma, bilgisayarı uyutma."));document.title="⏳ Çalışıyor… Enchanted"}
+  else document.title="Enchanted Loops";
+  const lg=$("log");const alta=lg.scrollTop+lg.clientHeight>=lg.scrollHeight-20;
+  lg.textContent=d.log.map(x=>new Date(x.t*1000).toLocaleTimeString("tr-TR")+"  "+x.m).join("\n");
+  if(alta)lg.scrollTop=lg.scrollHeight;
+}
+async function tick(){try{render(await api("/api/durum"))}catch(e){$("simdiKart").style.display="";$("simdi").textContent="⚠️ "+e.message}}
+tick();setInterval(tick,2500);
+</script>
+</body>
+</html>

@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Enchanted Studio</title>
+<style>
+:root{--bg:#14110f;--p:#1d1916;--p2:#27211d;--c:#3a322b;--t:#f3ece4;--m:#a89c90;--a:#f0b35a;--a2:#d98f2b;--ok:#6cc58a;--er:#ff6b5e;--r:14px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:15px/1.45 "Segoe UI",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+#top{position:sticky;top:0;z-index:20;background:var(--p);border-bottom:1px solid var(--c);display:flex;align-items:center;gap:12px;padding:10px 16px}
+#top b{font-size:1.05rem;color:var(--a);white-space:nowrap}
+#st{flex:1;min-width:0}#st .s1{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#st .s2{font-size:.8rem;color:var(--m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bar{height:5px;background:var(--c);border-radius:5px;margin-top:4px;overflow:hidden}#bar i{display:block;height:100%;background:var(--a);width:0;transition:width .4s}
+.stop{background:var(--er);border:0;border-radius:10px;padding:9px 14px;font-weight:700;color:#fff;cursor:pointer;white-space:nowrap}.stop[disabled]{background:var(--c);color:var(--m);cursor:default}
+#wrap{display:flex;min-height:calc(100vh - 60px)}
+#nav{width:210px;background:var(--p);border-right:1px solid var(--c);padding:12px 8px;flex-shrink:0}
+#nav button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:11px 12px;margin-bottom:3px;cursor:pointer;color:var(--m)}
+#nav button small{display:block;font-size:.72rem;opacity:.8}
+#nav button.on{background:var(--p2);color:var(--t)}#nav button.on b{color:var(--a)}
+#main{flex:1;padding:18px;max-width:1000px;min-width:0}
+h1{font-size:1.35rem;margin:0 0 4px}h2{font-size:1.05rem;margin:0 0 6px}.sub{color:var(--m);margin:0 0 14px}
+.card{background:var(--p);border:1px solid var(--c);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.no{display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--a);color:#222;font-weight:700;align-items:center;justify-content:center;margin-right:8px;font-size:.85rem}
+.btn{background:var(--p2);border:1px solid var(--c);border-radius:10px;padding:9px 14px;cursor:pointer;margin:4px 6px 4px 0}.btn:hover{border-color:var(--a)}
+.btn.p{background:var(--a);color:#241a0c;border-color:var(--a);font-weight:700}.btn.p:hover{background:var(--a2)}
+.btn.d{border-color:#6b3a35;color:#ffb0a8}.btn.s{padding:6px 10px;font-size:.85rem}
+.hint{color:var(--m);font-size:.83rem;margin:2px 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.act{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--c)}.act:first-of-type{border-top:0}.act>div{flex:1}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.tile{background:var(--p2);border:1px solid var(--c);border-radius:var(--r);padding:16px;cursor:pointer;text-align:left}.tile:hover{border-color:var(--a)}.tile b{display:block;font-size:1.05rem}.tile span{color:var(--m);font-size:.85rem}
+.chip{display:inline-block;font-size:.72rem;padding:2px 8px;border-radius:20px;background:var(--c);color:var(--m);margin-right:4px}.chip.g{background:#21412c;color:#9fe3b6}.chip.y{background:#4a3a17;color:#f0c56e}
+.kb{position:sticky;top:60px;z-index:10;background:var(--p2);border:1px solid var(--a);border-radius:var(--r);padding:10px 14px;margin-bottom:12px}
+.kb label{margin-right:14px;cursor:pointer}.kb input[type=number]{width:60px;background:var(--bg);border:1px solid var(--c);border-radius:8px;padding:4px 6px}
+.vc{display:flex;gap:12px;background:var(--p);border:1px solid var(--c);border-radius:var(--r);padding:10px;margin-bottom:10px}
+.vc img.th{width:160px;height:90px;object-fit:cover;border-radius:8px;flex-shrink:0;background:#000}
+.vc .in{flex:1;min-width:0}.vc .ti{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.det{margin-top:10px;border-top:1px solid var(--c);padding-top:10px}
+.kv{border:1px solid var(--c);border-radius:10px;padding:8px 10px;margin:6px 0;background:var(--p2)}.kv.on{border-color:var(--a)}
+.kv pre{white-space:pre-wrap;margin:6px 0;font:inherit;font-size:.82rem;color:var(--m);max-height:7.5em;overflow:auto}
+.imgs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.imgs figure{margin:0;width:190px;font-size:.75rem;color:var(--m)}.imgs img{width:100%;border-radius:8px;display:block}
+input[type=text],input[type=password],textarea,select{background:var(--bg);border:1px solid var(--c);border-radius:8px;padding:8px 10px;width:100%;max-width:420px}
+textarea{max-width:100%;min-height:90px}
+.ck{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--c)}.ck:first-child{border-top:0}.ck .d{width:11px;height:11px;border-radius:50%;background:var(--er)}.ck.ok .d{background:var(--ok)}.ck>span{flex:1}
+#modal{position:fixed;inset:0;background:#000a;z-index:50;display:none;align-items:center;justify-content:center;padding:16px}#modal.on{display:flex}
+#mb{background:var(--p);border:1px solid var(--c);border-radius:var(--r);width:min(760px,100%);max-height:88vh;display:flex;flex-direction:column}
+#mb .h{padding:12px 14px;border-bottom:1px solid var(--c)}#mb .l{overflow:auto;padding:6px 14px;flex:1}#mb .f{padding:12px 14px;border-top:1px solid var(--c);display:flex;gap:8px;justify-content:space-between;align-items:center}
+.vr{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--c);cursor:pointer}.vr img{width:96px;height:54px;object-fit:cover;border-radius:6px;background:#000}.vr .tx{flex:1;min-width:0}.vr .tx div:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#log{position:fixed;left:0;right:0;bottom:0;background:#0d0b0a;border-top:1px solid var(--c);max-height:42vh;overflow:auto;padding:10px 14px;font:12px/1.5 Consolas,monospace;display:none;z-index:30}#log.on{display:block}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.gt{margin:0;cursor:pointer}.gt img{width:100%;border-radius:10px;display:block;border:1px solid var(--c)}.gt figcaption{font-size:.75rem;color:var(--m);margin-top:3px}
+#lb{position:fixed;inset:0;background:#000d;z-index:70;display:none;overflow:auto;padding:16px}#lb.on{display:block}.lbi{max-width:1100px;margin:0 auto}.lbg figure{margin:10px 0;color:var(--m)}.lbg img{width:100%;border-radius:10px;display:block}
+.tiles3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}.tiles3 .card{margin:0}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--a);color:#241a0c;padding:10px 16px;border-radius:12px;font-weight:600;display:none;z-index:60;max-width:90vw}#toast.er{background:var(--er);color:#fff}
+@media(max-width:760px){#wrap{flex-direction:column}#nav{width:100%;display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--c);padding:6px}#nav button{width:auto;white-space:nowrap;margin:0 4px 0 0}#nav button small{display:none}.vc{flex-direction:column}.vc img.th{width:100%;height:auto;aspect-ratio:16/9}#main{padding:12px}}
+
+/* ===== v2 tasarim ===== */
+:root{--sh:0 6px 24px #0006}
+@media (prefers-color-scheme:light){:root{--bg:#f6f1ea;--p:#ffffff;--p2:#f3ece2;--c:#e2d7c8;--t:#2a2018;--m:#7b6b5c;--a:#e39a2f;--a2:#cf8620;--ok:#2e9a58;--er:#d84a3d;--sh:0 6px 24px #3a2a1a1a}#log{background:#fff;color:#2a2018}.stop[disabled]{color:#999}.btn.d{color:#b3372c;border-color:#e4b2ab}.chip.g{background:#d9f0e0;color:#1f6b3a}.chip.y{background:#fbe9bf;color:#8a5b0a}}
+body{background:radial-gradient(1200px 500px at 15% -10%,#f0b35a14,transparent),var(--bg)}
+#top{backdrop-filter:blur(8px);box-shadow:var(--sh)}
+#nav{padding:14px 10px}#nav button{border-radius:12px;transition:.15s}#nav button:hover{background:var(--p2)}
+#nav button.on{box-shadow:inset 3px 0 0 var(--a)}
+#main{padding:22px 22px 80px}
+h1{font-size:1.55rem;letter-spacing:-.01em}.sub{font-size:.95rem}
+.card{border-radius:18px;padding:18px;box-shadow:var(--sh)}
+.btn{border-radius:12px;padding:10px 16px;transition:.15s}.btn.p{box-shadow:0 2px 10px #f0b35a40}
+.hint{line-height:1.5}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:.76rem;font-weight:700;padding:3px 10px;border-radius:20px;background:var(--c);color:var(--m);white-space:nowrap}
+.pill.p-analiz{background:#4a3a17;color:#f0c56e}.pill.p-uygulandi{background:#21412c;color:#9fe3b6}.pill.p-geri{background:#2f3a4a;color:#a9c7f0}.pill.p-kuyruk{background:#4a3a17;color:#f0c56e}
+@media (prefers-color-scheme:light){.pill.p-analiz,.pill.p-kuyruk{background:#fbe9bf;color:#8a5b0a}.pill.p-uygulandi{background:#d9f0e0;color:#1f6b3a}.pill.p-geri{background:#dbe8fa;color:#2a5a9a}}
+.jc{padding:20px}.jh{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-bottom:4px}.jh b{font-size:1.1rem}
+.jc>.hint:first-of-type{margin:0 0 12px}
+.stepper{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0}
+.stp{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px;border-radius:14px;border:1px solid var(--c);background:var(--p2);cursor:pointer;text-align:left;min-height:68px}
+.stp i{font-style:normal;color:var(--m);font-size:.78rem;font-weight:700}.stp b{font-size:.98rem}.stp small{color:var(--m);font-size:.72rem}
+.stp:hover:not([disabled]):not(.stat){border-color:var(--a)}
+.stp.on{background:var(--a);color:#241a0c;border-color:var(--a);box-shadow:0 4px 16px #f0b35a50}.stp.on i,.stp.on small{color:#5a4217}
+.stp.done{border-color:var(--ok)}.stp.done b::after{content:" ✓";color:var(--ok)}
+.stp[disabled]{opacity:.38;cursor:not-allowed}.stp.stat{cursor:default;background:transparent;border-style:dashed}
+.dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.dt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:16px;border-radius:18px;border:1px solid var(--c);background:var(--p);box-shadow:var(--sh);cursor:pointer;text-align:left}
+.dt:hover{border-color:var(--a);transform:translateY(-2px)}.dt .di{font-size:1.7rem}.dt b{font-size:1.02rem}.dt small{color:var(--m);font-size:.78rem;margin-bottom:6px}
+.kotab{border:1px solid #b9770e;background:#4a3a1722;border-radius:16px;padding:14px 16px;margin-bottom:14px}.kotab b{color:#f0b35a;font-size:1.02rem}
+.isler .card{box-shadow:none;border-left-width:5px}
+@media (max-width:760px){
+ #wrap{flex-direction:column}#nav{width:100%;display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--c);padding:8px;gap:4px}
+ #nav button{white-space:nowrap;width:auto;flex-shrink:0;margin:0}#nav button small{display:none}
+ #main{padding:14px 12px 80px}.stepper{grid-template-columns:1fr 1fr}.vc img.th{width:110px;height:62px}
+ #top{flex-wrap:wrap}}
+
+/* ===== v3: her is kendi sayfasi ===== */
+.ngrp{font-size:.72rem;letter-spacing:.08em;color:var(--m);padding:14px 10px 4px;font-weight:700}
+#nav button.j{padding:9px 12px}.ndot{display:inline-block;width:1.4em}
+.durum{margin:8px 0 14px;padding:12px 16px;border-radius:14px;background:var(--p2);display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:.95rem}
+.pr{font-weight:700;color:var(--m)}.pr.ok{color:var(--ok)}.pr.now{color:var(--a);text-decoration:underline}
+.sonraki{border:2px solid var(--a)}.sonraki h2{margin:0 0 6px;font-size:1.05rem}.sonraki .hint{margin:4px 0 10px}
+.sonraki .btn{font-size:1.02rem;padding:14px 22px}.sonraki .btn.s{font-size:.9rem;padding:9px 14px}
+@keyframes fl{0%,100%{box-shadow:0 0 0 0 #f0b35a00}50%{box-shadow:0 0 0 10px #f0b35a66}}.flash{animation:fl 1s 3}
+.row2{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:16px;border:1px solid var(--c);background:var(--p);cursor:pointer;width:100%;text-align:left;margin-bottom:10px;box-shadow:var(--sh)}
+.row2:hover{border-color:var(--a)}.row2 .rn{min-width:30px;height:30px;border-radius:50%;background:var(--c);display:grid;place-items:center;font-weight:700}
+.row2.next{border-color:var(--a)}.row2 .rt{flex:1}.row2 .rt small{display:block;color:var(--m);font-size:.8rem}
+</style></head><body>
+<div id="top"><b>✨ Enchanted Studio</b>
+<div id="st"><div class="s1" id="s1">Bağlanıyor…</div><div class="s2" id="s2"></div><div id="bar"><i id="bi"></i></div></div>
+<button class="btn s" id="upd">🔄 Güncelle</button><button class="btn s" id="logb">📋 Kayıt</button><button class="stop" id="stop" disabled>⏹ Durdur</button></div>
+<div id="wrap"><div id="nav"></div><div id="main"></div></div>
+<div id="lb"></div><div id="log"></div><div id="toast"></div>
+<script>
+let PIN="__PIN__"||new URLSearchParams(location.search).get("pin")||localStorage.getItem("pin")||"";if(PIN)localStorage.setItem("pin",PIN);
+const $=id=>document.getElementById(id);
+function kopyala(t){try{if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t)}catch(e){}const a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.append(a);a.select();try{document.execCommand("copy")}catch(e){}a.remove()}
+function h(t,a,...c){const e=document.createElement(t);for(const k in(a||{})){const v=a[k];if(v==null||v===false)continue;if(k==="on")for(const x in v)e.addEventListener(x,v[x]);else if(k==="class")e.className=v;else if(k==="html")e.innerHTML=v;else e.setAttribute(k,v)}
+ c.flat().forEach(x=>{if(x!=null&&x!==false)e.append(x.nodeType?x:document.createTextNode(x))});return e}
+function pinSor(){const p=prompt("PIN (telefon için panelde yazan 4 haneli kod):");if(p){PIN=p;localStorage.setItem("pin",p)}}
+async function api(path,body){const o={headers:{"X-Pin":PIN}};if(body!==undefined){o.method="POST";o.headers["Content-Type"]="application/json";o.body=JSON.stringify(body)}
+ const r=await fetch(path,o);if(r.status===401){pinSor();throw new Error("PIN gerekli")}const j=await r.json();if(!r.ok)throw new Error(j.hata||"Hata");return j}
+let tt;function toast(m,er){const t=$("toast");t.textContent=m;t.className=er?"er":"";t.style.display="block";clearTimeout(tt);tt=setTimeout(()=>t.style.display="none",er?6000:2600)}
+let ZORLA=false,D={},V=null,TAB=(localStorage.getItem("tab")||"ana")==="basla"?"ana":(localStorage.getItem("tab")||"ana"),LIM=12,prevAd=null;
+let K=JSON.parse(localStorage.getItem("kapsam2")||'{"ids":[]}');
+const ksave=()=>localStorage.setItem("kapsam2",JSON.stringify(K));
+const imgsrc=(id,tur)=>`/api/kapak_resim?id=${id}&tur=${tur}&pin=${encodeURIComponent(PIN)}&t=${Date.now()}`;
+
+/* ---------- is baslatma ---------- */
+function kapsamGonder(){if(!K.ids.length)throw new Error("Önce listeden en az 1 video işaretle.");return{mod:"ids",ids:K.ids}}
+async function calis(ad,o={}){try{
+ if(o.onay&&!confirm(o.onay))return;
+ let k=null;if(o.id)k={mod:"ids",ids:[o.id]};else if(o.ids&&o.ids.length)k={mod:"ids",ids:o.ids};else if(o.kapsam)k=kapsamGonder();
+ await api("/api/is",{ad,kapsam:k,zorla:ZORLA||undefined});if(ZORLA){ZORLA=false;document.querySelectorAll(".zk").forEach(c=>c.checked=false)}toast("▶ Sıraya alındı"+(k?" ("+k.ids.length+" video"+")":""));tick()}catch(e){toast("⚠️ "+e.message,1)}}
+const stopBtn=$("stop");stopBtn.onclick=()=>api("/api/durdur",{}).then(()=>toast("⏹ Durduruluyor…")).catch(e=>toast(e.message,1));
+async function guncelle(){try{const k=await api("/api/guncelle_kontrol");
+ if(!k.yeni&&!confirm(`Zaten güncel görünüyor (sürüm ${k.yerel}). Yine de indirilsin mi?`))return;
+ if(k.yeni&&!confirm(`Yeni sürüm var: ${k.uzak} (sende: ${k.yerel}).\nGüncellensin mi? Program kendini yeniden başlatır.`))return;
+ toast("⬇️ İndiriliyor ve denetleniyor…");const r=await api("/api/guncelle",{});toast(r.mesaj);setTimeout(()=>location.reload(),9000)}catch(e){toast("⚠️ "+e.message,1)}}
+$("upd").onclick=guncelle;
+$("logb").onclick=()=>{$("log").classList.toggle("on")};
+
+/* ---------- parcalar ---------- */
+const kart=(...c)=>h("div",{class:"card"},...c);
+const btn=(l,f,c="")=>h("button",{class:"btn "+c,on:{click:f}},l);
+const islem=(ad,l,acik,o={})=>h("div",{class:"act"},h("div",{},h("div",{},btn(l,()=>calis(ad,o),o.cls||"")),h("div",{class:"hint"},acik)));
+const adim=(n,b,...c)=>kart(h("h2",{},h("span",{class:"no"},n),b),...c);
+const bas=(b,a)=>[h("h1",{},b),h("p",{class:"sub"},a)];
+async function videolariYukle(z){if(V&&!z)return V;try{V=(await api("/api/videolar")).videolar;window._vhata=""}catch(e){window._vhata=e.message;toast("Videolar alınamadı: "+e.message,1);V=V||[]}return V}
+const sayaclar=[];function sayac(){sayaclar.forEach(e=>{if(e.isConnected)e.textContent=K.ids.length+" video seçili"})}
+let listeYenile=()=>{},ACIK=new Set();
+function chips(v){return[v.prompt?h("span",{class:"chip g"},"prompt"):null,v.resim?h("span",{class:"chip g"},"resim"):null,v.hazir?h("span",{class:"chip y"},"kapak hazır"):null,v.yuklendi?h("span",{class:"chip g"},"yüklendi"):null]}
+function secimListesi(detayli){
+ const liste=h("div",{}),ara=h("input",{type:"text",placeholder:"🔎 Başlıkta ara…"});
+ const say=h("b",{class:"chip y"},K.ids.length+" video seçili");sayaclar.push(say);
+ const sec=f=>{K.ids=f();ksave();ciz2()};
+ const ciz2=()=>{liste.innerHTML="";sayac();if(!V){liste.append(h("div",{class:"hint"},"Videolar yükleniyor… (YouTube bağlı olmalı: Ayarlar → Bağlan)"));return}
+  if(!V.length){liste.append(h("div",{style:"color:#c0392b;margin:6px 0"},"Video listesi boş."+(window._vhata?" Neden: "+window._vhata:"")),btn("🩺 Sorun bul",()=>{git("ana");calis("tani")},"p s"));return}
+  const q=ara.value.toLowerCase(),L=V.filter(v=>v.baslik.toLowerCase().includes(q));
+  if(!L.length)liste.append(h("div",{class:"hint"},"Video bulunamadı."));L.forEach(v=>liste.append(satir(v,detayli)))};
+ ara.addEventListener("input",ciz2);
+ listeYenile=ciz2;ciz2();
+ return h("div",{class:"card"},h("div",{class:"row"},say,btn("İlk 5",()=>sec(()=>(V||[]).slice(0,5).map(v=>v.id)),"s"),btn("İlk 10",()=>sec(()=>(V||[]).slice(0,10).map(v=>v.id)),"s"),btn("Hepsi",()=>sec(()=>(V||[]).map(v=>v.id)),"s"),btn("Kapağı olmayanlar",()=>sec(()=>(V||[]).filter(v=>!v.hazir&&!v.yuklendi).map(v=>v.id)),"s"),btn("Temizle",()=>sec(()=>[]),"s")),h("div",{style:"margin:8px 0"},ara),liste)}
+function satir(v,detayli){const det=h("div",{class:"det"});
+ const cb=h("input",{type:"checkbox",checked:K.ids.includes(v.id)?"":null,on:{change:()=>{K.ids=cb.checked?[...new Set([...K.ids,v.id])]:K.ids.filter(x=>x!==v.id);ksave();sayac()}}});
+ const ac=detayli?btn(ACIK.has(v.id)?"▲ Kapat":"🔍 Aç",async e=>{if(ACIK.has(v.id)){ACIK.delete(v.id);det.innerHTML="";e.target.textContent="🔍 Aç"}else{ACIK.add(v.id);e.target.textContent="▲ Kapat";await detay(v,det)}},"s"):null;
+ const son=(v.son_seo)?h("div",{class:"hint",style:"margin:2px 0"},"Son: "+[v.son_seo?"başlık/açıklama/diller yazıldı "+v.son_seo:""].filter(Boolean).join(" · ")):null;
+ const ek=h("div",{class:"row",style:"gap:6px;margin:4px 0 10px"},
+  btn(v.prompt?"📋 Kapak promptunu kopyala":"🖼️ Kapak promptu yaz",async()=>{if(!v.prompt)return calis("kapak_prompt",{id:v.id});try{const pj=await api("/api/kapak_promptlar?id="+v.id),kv=pj.kavramlar||[],c=kv[Math.min(pj.secim||0,kv.length-1)];kopyala(c.yazili||c.prompt);toast("📋 Kapak promptu kopyalandı")}catch(e){toast("Prompt okunamadı: "+e.message,1)}},"s"),
+  btn("✏️ SEO + diller (hemen YouTube'a yazar)",()=>calis("video_seo",{id:v.id,onay:"Bu videonun başlık, açıklama, etiket ve dilleri YouTube'a HEMEN yazılacak (yedeği alınır, ↩️ ile geri alınır). Devam?"}),"s"),
+  btn("🌍 Sadece diller (hemen yazar)",()=>calis("video_dil",{id:v.id}),"s"),
+  v.son_seo?btn("↩️ SEO'yu geri al",()=>calis("video_geri",{id:v.id,onay:"Bu videonun başlık/açıklama/etiket/dilleri son yedeğe dönsün mü?"}),"d s"):null);
+ const w=h("div",{},h("div",{class:"vc"},h("label",{style:"display:flex;gap:10px;align-items:center;flex:1;min-width:0;cursor:pointer"},cb,h("img",{class:"th",src:`https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`,loading:"lazy"}),
+  h("div",{class:"in"},h("div",{class:"ti"},v.baslik),h("div",{class:"hint",style:"margin:2px 0"},v.yayin+" · "+v.izlenme+" izlenme"),h("div",{},chips(v)))),ac),son,ek,det);
+ if(detayli&&ACIK.has(v.id))detay(v,det);return w}
+
+/* ---------- sekmeler ---------- */
+const TABS=[["ana","🏠","Başlangıç","Tüm işlerin durumu"],["klasik","🧰","Klasik Ana Ekran","Eski düğmeler (Hepsini yap vb.)"],["kapak","🖼️","Kapak Atölyesi","Prompt, Flow, kapak"],["kanal","🛠️","Kanalı Düzelt","Ayrıntılı SEO ve dil"],["rapor","📊","Raporlar","İstatistik ve puanlar"],["ayar","⚙️","Ayarlar","Bağlantılar ve anahtarlar"],["eski","🧰","Tüm özellikler","Eski ekran"]];
+let GEL=localStorage.getItem("gel")==="1";
+function navCiz(){const n=$("nav");n.innerHTML="";const tb=t=>h("button",{class:t[0]===TAB?"on":"",on:{click:()=>git(t[0])}},h("b",{},t[1]+" "+t[2]),h("small",{},t[3]));
+ const jb=a=>{const c=IS[a],d=h("span",{class:"ndot asamasatir"});d._g=()=>{const A=((D.asamalar||{})[a]||{}).asama||"yok";d.textContent=(ASAMA_PILL[A]||ASAMA_PILL.yok)[0]};d._g();return h("button",{class:"j"+("j-"+a===TAB?" on":""),on:{click:()=>git("j-"+a)}},h("b",{},d,c.ikon+" "+c.ad))};
+ n.append(tb(TABS[0]),h("div",{class:"ngrp"},"İŞLER (sırayla)"),...IS_SIRA.map(jb),h("button",{on:{click:()=>{GEL=!GEL;localStorage.setItem("gel",GEL?"1":"0");if(!GEL&&TAB!=="ana"&&!TAB.startsWith("j-"))git("ana");else navCiz()}}},h("b",{},(GEL?"▾":"▸")+" Diğer araçlar"),h("small",{},"Ayarlar, raporlar, eski ekranlar")));
+ if(GEL)TABS.slice(1).forEach(t=>n.append(tb(t)))}
+function git(t){if(t!=="ana"&&!t.startsWith("j-")&&!GEL){GEL=true;localStorage.setItem("gel","1")}TAB=t;localStorage.setItem("tab",t);navCiz();ciz()}
+function ciz(){const m=$("main");m.innerHTML="";const f=TAB.startsWith("j-")?(mm=>pIs(mm,TAB.slice(2))):{klasik:pAnaEski,ana:pAna,basla:pAna,video:pAna,kapak:pKapak,kanal:pKanal,rapor:pRapor,ayar:pAyar,eski:pEski}[TAB];m.append(kotaBanner());f(m);asamaCiz();kutulariCiz();asamaSatirlari()}
+
+function zorlaKutu(){return h("label",{class:"hint",style:"display:block;margin-top:6px;cursor:pointer"},h("input",{type:"checkbox",class:"zk",on:{change:e=>{ZORLA=e.target.checked}}})," 🔁 Zorla yeniden yap (bir sonraki işlemde 📒 defteri yok say). Normalde KAPALI bırak: program daha önce yaptıklarını tekrar yapmaz, güç ve kota harcamaz.")}
+let ANA_DURUM=null;
+function anaDurumCiz(){const k=ANA_DURUM;if(!k||!k.isConnected)return;k.innerHTML="";const i=D.is||{};const sat=[];let son="";
+ (D.log||[]).slice(-16).forEach(x=>{let t=x.m||"";if(/Gemini \(.*\) yazıyor|✓ Gemini yanıt|^\s*ceviri \d/.test(t))return;
+  if(/HTTP 503/.test(t))t="⏳ Gemini şu an yoğun: yedek modele geçildi (biraz yavaşlayabilir)";else if(/HTTP 429/.test(t))t="⛔ Gemini ücretsiz kotası dolu (bir süre sonra ya da yarın tekrar dene)";else if(/timed out/.test(t))t="⏳ Gemini yanıt vermedi: yedek modele geçildi";
+  if(t!==son)sat.push(t);son=t});
+ k.append(h("div",{style:"font-weight:600;margin-bottom:6px"},i.ad?`⏳ Çalışıyor: ${i.ad} (${i.sn} sn)`:"✅ Şu an boşta"));
+ if(!sat.length)k.append(h("div",{class:"hint"},"Henüz bir işlem yok."));
+ sat.slice(-6).forEach(t=>k.append(h("div",{class:"hint",style:"margin:2px 0"},t.trim().slice(0,170))))}
+
+/* ---------- her işin kutusu ---------- */
+const KUTU_ACIK=new Set();
+function isKonteyner(f,n,a,sg){return h("div",{class:"isler","data-f":f||"","data-n":String(n||5),"data-a":a||"","data-s":sg||""})}
+const KOPYA_LOG=()=>{kopyala((D.log||[]).map(x=>x.t+" "+x.m).join("\n"));toast("Kayıt kopyalandı")};
+async function raporIndir(){try{const r=await fetch("/api/claude_json?indir=1",{headers:{"X-Pin":PIN}});if(!r.ok)throw new Error("Rapor yok. Önce '📤 Claude için rapor hazırla'.");const b=await r.blob(),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="kanal_raporu.json";a.click()}catch(e){toast(e.message,1)}}
+async function claudeMesaj(){try{const r=await api("/api/claude_mesaj");kopyala(r.metin);toast("📋 Mesaj kopyalandı: Claude sohbetine yapıştır")}catch(e){toast(e.message,1)}}
+function sonrakiSecenek(r){
+ const o=(r.ids&&r.ids.length)?{ids:r.ids}:{kapsam:1};
+ const INC=[["✅ Uygula (YouTube'a YAZAR)",()=>calis("opt_uygula",{onay:"İncelenen değişiklikler YouTube'a yazılacak (yedeği alınır). Devam?"}),"p s"],["🗑️ Planı iptal et",()=>calis("opt_iptal"),"s"],["🌍 Dil araştırması",()=>calis("dil_arastir"),"s"]];
+ const YENI=[["🔎 Baştan incele",()=>calis("opt_analiz",o),"p s"],["🔄 Yeni işlem başlat",()=>calis("opt_sifirla"),"s"]];
+ const KT=[["🌍 Kanal ayarını yap (hemen yazar)",()=>calis("kanal_tek",{onay:"Kanal ayarı YouTube'a yazılacak (yedekli). Devam?"}),"p s"],["🔎 Videoları incele",()=>calis("opt_analiz",o),"s"]];
+ const VS=[["↩️ Bu işi geri al",()=>calis("video_geri",{...o,onay:"Son yedeğe dönsün mü?"}),"d s"],["🖼️ Kapak promptu yaz",()=>calis("kapak_prompt",o),"s"]];
+ const KP=[["📋 Seçililerin hepsini kopyala",()=>promptTopla(),"p s"],["🖼️ Kapak sekmesine git",()=>git("kapak"),"s"],["✏️ SEO + diller (seçili)",()=>calis("opt_analiz",o),"s"]];
+ if(r.durum==="bekliyor")return[["🔁 Şimdi tekrar dene",()=>api("/api/tekrar",{n:r.n}).then(tick).catch(e=>toast(e.message,1)),"p s"],["🔄 Başka Google hesabı/projesi ile bağlan",()=>calis("google_yeni",{onay:"Eski girişler kenara alınır, yeniden giriş istenir. Devam?"}),"s"],["❌ Otomatik tekrarı iptal et",()=>api("/api/bekleyen_sil",{n:r.n}).then(tick),"d s"]];
+ if(r.durum==="hata"||r.durum==="durduruldu")return[...(r.kod==="tani"?[["🔄 Başka Google hesabıyla bağlan",()=>calis("google_yeni",{onay:"Eski girişler kenara alınır (silinmez), yeniden Google girişi istenir; Enchanted Loops kanalını yöneten hesabı seç. Devam?"}),"p s"],["🔌 Google'a bağlan (ilk kez)",()=>calis("google_baglan"),"s"]]:[]),["🔁 Aynı işi tekrar dene",()=>api("/api/tekrar",{n:r.n}).then(tick).catch(e=>toast(e.message,1)),"p s"],["📋 Kaydı kopyala",KOPYA_LOG,"s"],["🔓 Limit işaretini kaldır",()=>calis("kota_sifirla"),"s"]];
+ const M={opt_analiz:INC,opt_yeni:INC,opt_seo:INC,opt_dil:INC,opt_hizli:INC,opt_deneme:INC,plan_ice_aktar:INC,
+  opt_uygula:[["↩️ Geri al",()=>calis("opt_geri",{onay:"Eski hâline dönsün mü?"}),"d s"],["🎞️ Oynatma listelerine ekle",()=>calis("playlist_duzenle",o),"s"],["🔄 Yeni işlem başlat",()=>calis("opt_sifirla"),"s"]],
+  opt_geri:YENI,opt_iptal:YENI,opt_sifirla:YENI,
+  kanal_tek:[["↩️ Kanalı geri al",()=>calis("kanal_geri",{onay:"Kanal ayarı son yedeğe dönsün mü?"}),"d s"],["🔎 Videoları incele",()=>calis("opt_analiz",o),"p s"],["🎞️ Oynatma listeleri",()=>calis("playlist_duzenle",o),"s"]],
+  vitrin_incele:[["✅ Uygula (YouTube'a YAZAR)",()=>calis("vitrin_uygula",{onay:"Listeler ve açıklamalar YouTube'a yazılacak (yedekli). Devam?"}),"p s"],["📋 Elle yapılacaklar raporu",()=>calis("vitrin_elle"),"s"],["🔎 Tekrar incele",()=>calis("vitrin_incele"),"s"]],
+  vitrin_uygula:[["↩️ Geri al",()=>calis("vitrin_geri",{onay:"Vitrin geri alınsın mı?"}),"d s"],["🎞️ Listeleri optimize et (analiz)",()=>calis("liste_incele"),"p s"],["💬 Yorum analizi",()=>calis("yorum_incele"),"s"],["📋 Elle yapılacaklar raporu",()=>calis("vitrin_elle"),"p s"],["🔎 Yeniden incele",()=>calis("vitrin_incele"),"s"]],
+  vitrin_geri:[["🔎 Vitrini yeniden incele",()=>calis("vitrin_incele"),"p s"]],
+  vitrin_elle:[["✅ Uygula (YouTube'a YAZAR)",()=>calis("vitrin_uygula",{onay:"YouTube'a yazılsın mı?"}),"p s"]],
+  marka_incele:[["✅ Uygula (YouTube'a YAZAR)",()=>calis("marka_uygula",{onay:"Videolara marka etiketi ve satırı eklenecek (yedekli). Devam?"}),"p s"],["🔎 Tekrar analiz",()=>calis("marka_incele"),"s"]],
+  marka_uygula:[["↩️ Geri al",()=>calis("marka_geri",{onay:"Marka geri alınsın mı?"}),"d s"],["🌍 Kanal ayarı analizi",()=>calis("kanal_incele"),"p s"],["🏆 Vitrin analizi",()=>calis("vitrin_incele"),"s"]],
+  marka_geri:[["🔎 Marka analizi",()=>calis("marka_incele"),"p s"]],
+  tani:[["🔄 Başka Google hesabıyla bağlan",()=>calis("google_yeni",{onay:"Eski girişler kenara alınır, yeniden giriş istenir. Devam?"}),"p s"],["🔁 Tekrar kontrol et",()=>calis("tani"),"s"]],
+  kanal_incele:[["✅ Uygula (YouTube'a YAZAR)",()=>calis("kanal_uygula",{onay:"Kanal ayarı YouTube'a yazılacak (yedekli). Devam?"}),"p s"],["🔎 Tekrar analiz",()=>calis("kanal_incele"),"s"]],
+  kanal_uygula:[["↩️ Geri al",()=>calis("kanal_geri",{onay:"Kanal ayarı son yedeğe dönsün mü?"}),"d s"],["🏆 Vitrin analizi",()=>calis("vitrin_incele"),"p s"],["🔎 Video SEO analizi",()=>calis("opt_analiz",o),"s"]],
+  liste_incele:[["✅ Uygula (YouTube'a YAZAR)",()=>calis("liste_uygula",{onay:"Listeler YouTube'a yazılacak (yedekli). Devam?"}),"p s"],["🔎 Tekrar analiz",()=>calis("liste_incele"),"s"]],
+  liste_uygula:[["↩️ Geri al",()=>calis("liste_geri",{onay:"Liste değişiklikleri geri alınsın mı?"}),"d s"],["🏆 Sıralamayı düzelt (Vitrin analizi)",()=>calis("vitrin_incele"),"p s"],["💬 Yorum analizi",()=>calis("yorum_incele"),"s"]],
+  liste_geri:[["🔎 Liste analizi",()=>calis("liste_incele"),"p s"]],
+  yorum_baglan:[["💬 Yorum analizi",()=>calis("yorum_incele"),"p s"]],
+  yorum_incele:[["✅ Uygula (kanal adına YAZAR)",()=>calis("yorum_uygula",{onay:"Yorumlar videolara YAZILACAK. Devam?"}),"p s"],["🔎 Tekrar analiz",()=>calis("yorum_incele"),"s"]],
+  yorum_uygula:[["↩️ Geri al (yorumları siler)",()=>calis("yorum_geri",{onay:"Yazılan son yorumlar silinsin mi?"}),"d s"],["✋ Elle yapılacaklar (kart/bitiş ekranı)",()=>calis("vitrin_elle"),"s"]],
+  yorum_geri:[["🔎 Yorum analizi",()=>calis("yorum_incele"),"p s"]],
+  kanal_geri:KT,video_seo:VS,video_dil:VS,
+  video_geri:[["✏️ SEO'yu tekrar yap",()=>calis("video_seo",{...o,onay:"Başlık, açıklama, etiket ve diller YouTube'a yazılacak. Devam?"}),"p s"]],
+  kapak_prompt:KP,kapak_prompt_yeniden:KP,
+  kanal_rapor:[["📂 Rapor klasörünü aç",()=>api("/api/ac",{ne:"claude_klasor"}).catch(e=>toast(e.message,1)),"p s"],["⬇️ kanal_raporu.json indir",raporIndir,"s"],["📋 Claude'a yazılacak mesajı kopyala",claudeMesaj,"s"]],
+  dil_arastir:KT,analitik_baglan:[["🌍 Dilleri araştır",()=>calis("dil_arastir"),"p s"]],
+  playlist_duzenle:[["📤 Claude için rapor hazırla",()=>calis("kanal_rapor"),"s"],["🔎 Videoları incele",()=>calis("opt_analiz",o),"s"]]};
+ return M[r.kod]||[["🔎 Videoları incele",()=>calis("opt_analiz",o),"p s"],["📊 Raporlar sekmesi",()=>git("rapor"),"s"]]}
+function kutuCiz(r,enSon,sg=true){
+ const f=t=>new Date(t*1000).toLocaleTimeString("tr-TR"),bit=r.bit||0,sn=Math.round(bit-r.bas);
+ const Dn={calisiyor:["⏳ ÇALIŞIYOR","#b9770e"],tamam:["✅ BİTTİ","#1e8449"],hata:["❌ HATA","#c0392b"],durduruldu:["⏹ DURDURULDU","#7f8c8d"],bekliyor:["⏰ LİMİT DOLU — otomatik tekrar","#b9770e"]}[r.durum]||["?","#7f8c8d"];
+ const acik=r.durum==="calisiyor"||enSon||KUTU_ACIK.has(r.n);
+ const det=h("details",{open:acik?"":null},h("summary",{class:"hint",style:"cursor:pointer"},"Tüm adımlar ("+r.satirlar.length+")"),
+  h("div",{style:"max-height:220px;overflow:auto;font:12px/1.5 monospace;white-space:pre-wrap;background:rgba(127,127,127,.12);padding:6px;border-radius:6px"},...(r.satirlar.length?r.satirlar.map(x=>h("div",{},f(x.t)+"  "+x.m)):[h("div",{},"(bu iş henüz adım yazmadı)")])));
+ det.addEventListener("toggle",()=>{det.open?KUTU_ACIK.add(r.n):KUTU_ACIK.delete(r.n)});
+ const kutu=h("div",{class:"card",style:"border-left:5px solid "+Dn[1]+";margin:8px 0"},
+  h("div",{class:"row"},h("b",{},"📦 "+r.ad),h("span",{class:"chip",style:"background:"+Dn[1]+";color:#fff"},Dn[0])),
+  h("div",{class:"hint"},"▶ Başladı: "+f(r.bas)+(bit?"   ⏹ Bitti: "+f(bit)+"   ("+sn+" sn)":"   (devam ediyor…)")+(r.ids&&r.ids.length?"   🎯 "+r.ids.length+" video":"")),
+  r.sonuc?h("div",{},"Sonuç: "+r.sonuc):null,det);
+ if(enSon&&r.durum!=="calisiyor"&&(sg||r.durum!=="tamam"))kutu.append(h("div",{class:"hint",style:"margin-top:8px"},r.durum==="tamam"?"➡️ Sıradaki ne yapalım? Birini seç:":"➡️ Ne yapalım?"),h("div",{class:"row"},...sonrakiSecenek(r).map(x=>btn(x[0],x[1],x[2]||"s"))));
+ return kutu}
+async function kutulariCiz(){const cs=[...document.querySelectorAll(".isler")].filter(c=>c.isConnected);if(!cs.length)return;
+ let R;try{R=(await api("/api/isler")).isler}catch(e){return}
+ const enSon=R[0]?R[0].n:0;window._R=R;
+ const son=R[0];if(son&&son.bit){if(window._bitN===undefined)window._bitN=son.n;else if(son.n!==window._bitN){window._bitN=son.n;bitisYonlendir(son)}}
+ cs.forEach(c=>{const fl=c.dataset.f?c.dataset.f.split(","):null,fa=c.dataset.a||null,L=R.filter(r=>(!fl||fl.includes(r.kod))&&(!fa||r.aile===fa)).slice(0,+(c.dataset.n||5));
+  const imza=L.map(r=>r.n+r.durum+r.satirlar.length+(r.bit||0)).join("|")+"|"+enSon;if(c.dataset.imza===imza)return;c.dataset.imza=imza;c.innerHTML="";
+  if(!L.length){c.append(h("div",{class:"hint"},"Henüz iş yok. Düğmeye basınca bu işin kutusu burada açılır: başlama, bitiş ve tüm adımlar."));return}
+  L.forEach(r=>c.append(kutuCiz(r,r.n===enSon,c.dataset.s!=="0")))})}
+function bitisYonlendir(r){if(!r.aile||!IS[r.aile])return;if(TAB!=="j-"+r.aile)git("j-"+r.aile);setTimeout(()=>{asamaSatirlari();const e=$("sonraki");if(e){e.scrollIntoView({behavior:"smooth",block:"center"});e.classList.remove("flash");void e.offsetWidth;e.classList.add("flash")}},600)}
+
+/* ---------- Claude akışı: rapor → Claude → JSON ---------- */
+async function dosyaMetni(f){const b=new Uint8Array(await f.arrayBuffer());let e="utf-8";if(b[0]===0xFF&&b[1]===0xFE)e="utf-16le";else if(b[0]===0xFE&&b[1]===0xFF)e="utf-16be";return new TextDecoder(e).decode(b)}
+function claudeKart(){
+ const ta=h("textarea",{placeholder:"Ya da Claude'un verdiği JSON'u buraya yapıştır. ``` işaretleri ve açıklama yazıları olsa da olur.",style:"min-height:110px;width:100%"}),
+  sonuc=h("div",{style:"margin:8px 0"}),ozet=h("div",{class:"hint"},""),
+  yeni=h("input",{type:"checkbox"}),kil=h("input",{type:"checkbox"}),dos=h("input",{type:"file",accept:".json,.txt,application/json,text/plain",multiple:""});
+ const ozetYenile=()=>api("/api/plan_ozet").then(r=>{ozet.textContent=r.var?"📦 Şu an yüklü plan: "+r.sayi+" video"+(r.kanal?" + kanal ayarı":""):"Henüz plan yüklenmedi."}).catch(()=>{});ozetYenile();
+ const yukle=async(metin,ad,ilk)=>{try{const r=await api("/api/plan_yukle",{metin,yeni:yeni.checked&&ilk,kilit_ac:kil.checked});
+   const satir=h("div",{style:"margin:6px 0"},h("b",{},"📄 "+ad+": "),"✅ "+r.gecerli+" video geçerli"+(r.red.length?", ❌ "+r.red.length+" reddedildi":"")+(r.kanal?", kanal ayarı var":"")+". İnceleme başladı.");
+   r.red.forEach(x=>satir.append(h("div",{class:"hint",style:"margin:0 0 0 12px"},"❌ "+(x.baslik||x.id)+" → "+x.neden)));
+   if(r.uyari)satir.append(h("div",{style:"color:#b9770e"},"⚠️ "+r.uyari));
+   if(r.kilitli&&r.kilitli.length)satir.append(h("div",{style:"color:#b9770e"},"🔒 "+r.kilitli.length+" video KİLİTLİ: metinleri değişmez. Değişsin istiyorsan '🔓 Kilitli videoları da değiştir' kutusunu işaretleyip tekrar yükle."));
+   if(r.kilit_acildi&&r.kilit_acildi.length)satir.append(h("div",{class:"hint"},"🔓 "+r.kilit_acildi.length+" videonun kilidi bu işlem için açıldı."));
+   sonuc.append(satir);return true}catch(e){sonuc.append(h("div",{style:"color:#c0392b;margin:6px 0"},h("b",{},"📄 "+ad+": "),"❌ "+e.message));return false}};
+ const gonder=async()=>{sonuc.innerHTML="";const fs=[...dos.files];let n=0;
+  if(!fs.length&&!ta.value.trim())return toast("Önce dosya seç ya da JSON yapıştır",1);
+  for(const fl of fs){let m;try{m=await dosyaMetni(fl)}catch(e){sonuc.append(h("div",{style:"color:#c0392b"},"❌ "+fl.name+" okunamadı"));continue}if(await yukle(m,fl.name,n===0))n++}
+  if(ta.value.trim()){if(await yukle(ta.value,"yapıştırılan metin",n===0)){ta.value=""}}
+  dos.value="";ozetYenile();tick()};
+ return kart(h("h2",{},"🧠 Claude ile SEO planı (3 adım)"),
+  h("div",{class:"hint"},"① Raporu hazırla → ② Claude sohbetine yükle, Claude JSON verir → ③ JSON'u buraya yükle. Yüklenince otomatik İNCELEME başlar; YouTube'a yazmak için sonra '② Uygula'ya basarsın."),
+  h("h3",{},"① Rapor"),btn("📤 Claude için rapor hazırla",()=>calis("kanal_rapor"),"p"),btn("📂 Rapor klasörünü aç",()=>api("/api/ac",{ne:"claude_klasor"}).catch(e=>toast(e.message,1)),"s"),btn("⬇️ kanal_raporu.json indir",raporIndir,"s"),btn("📋 Claude'a yazılacak mesajı kopyala",claudeMesaj,"s"),
+  isKonteyner("kanal_rapor",1),
+  h("h3",{},"② JSON'u yükle"),h("div",{class:"hint"},"Claude birden çok dosya verdiyse hepsini birlikte seç (claude_plani_1.json, _2.json …). Bozuk/yarım dosya olursa nedenini ve satırı söyler."),
+  h("div",{class:"row"},dos,btn("📥 Yükle ve kontrol et",gonder,"p")),ta,
+  h("label",{class:"hint",style:"display:block;cursor:pointer"},yeni," Önce eski yüklenen planı sil (baştan başla)"),
+  h("label",{class:"hint",style:"display:block;cursor:pointer"},kil," 🔓 Kilitli (işlenmiş) videoları da değiştir"),
+  sonuc,ozet,btn("🗑️ Yüklü planı temizle",()=>api("/api/plan_temizle",{}).then(()=>{toast("Plan silindi");ozetYenile()}).catch(e=>toast(e.message,1)),"d s"),
+  isKonteyner("plan_ice_aktar",1))}
+
+function vitrinKart(){
+ const ek=h("div",{class:"hint"}),ciz=()=>{const v=D.vitrin||{},o=v.ozet;ek.innerHTML="";
+  if(v.kuyruk)ek.append(h("div",{style:"color:#b9770e"},"⏸ Kuyrukta "+v.kuyruk.kalan+" iş var (YouTube günlük limiti doldu). Yarın ~10:00'dan sonra '② Uygula'ya bas, kaldığı yerden devam eder."));
+  if(o){ek.append(h("div",{},"🟡 Plan hazır, YouTube'a HENÜZ yazılmadı: "+o.yeni+" yeni liste, "+o.mevcut+" güncellenecek liste, "+o.tasi+" ekleme/taşıma, "+o.aciklama+" açıklamaya 'Watch next'. Tahmini kota: "+o.kota+" birim."));
+   (o.uyari||[]).forEach(u=>ek.append(h("div",{style:"color:#b9770e"},"⚠️ "+u)));
+   if((o.sor||[]).length){ek.append(h("div",{},"❓ Senin elle yaptığın şu listelerle aynı adlı liste var. Değiştirilsin mi? (işaretlemezsen DOKUNULMAZ)"));
+    const sec=new Set();o.sor.forEach(l=>ek.append(h("label",{class:"hint",style:"display:block;cursor:pointer"},h("input",{type:"checkbox",on:{change:e=>{e.target.checked?sec.add(l.id):sec.delete(l.id);api("/api/vitrin_izin",{ids:[...sec]})}}})," "+l.baslik)))}}
+  else if(!v.kuyruk)ek.append(h("div",{},"⚪ Henüz inceleme yok. Başla: ① Vitrini incele (hiçbir şey yazmaz)."))};
+ ciz();vitrinCiz=ciz;
+ return kart(h("h2",{},"🏆 Vitrin ve Oynatma Listeleri"),h("div",{class:"hint"},"En çok izlenen videonun trafiğini diğerlerine yayar: tema listeleri, en iyi video başta, açıklamalara 'Watch next:' bağlantıları. Başlık ve etiketlere DOKUNMAZ; kilitli videolarda sadece bu blok eklenir."),ek,
+  btn("① 🔎 Vitrini incele (yazmaz)",()=>calis("vitrin_incele"),"p"),
+  btn("② ✅ Uygula (YouTube'a YAZAR)",()=>calis("vitrin_uygula",{onay:"Listeler açılıp sıralanacak ve açıklamalara 'Watch next' bloğu eklenecek (yedeği alınır, geri alınır). Devam?"}),"p s"),
+  btn("↩️ Geri al",()=>calis("vitrin_geri",{onay:"Son vitrin işlemi geri alınsın mı? (programın açtığı listeler silinir, açıklamalar eskisine döner)"}),"d s"),
+  btn("📋 Elle yapılacaklar raporu",()=>calis("vitrin_elle"),"s"),
+  isKonteyner("vitrin_incele,vitrin_uygula,vitrin_geri,vitrin_elle",2))}
+let vitrinCiz=null;
+
+/* ---------- İŞLER: her işin 4 adımı aynı (① Analiz ② Uygula ③ Durum ④ Geri al) ---------- */
+function asamaSatirlari(){document.querySelectorAll(".asamasatir").forEach(e=>e._g&&e._g())}
+function izinKutulari(aile,kap,liste,aciklama){const imza=liste.map(x=>x.id).join(",");if(kap.dataset.imza===imza)return;kap.dataset.imza=imza;kap.innerHTML="";if(!liste.length)return;
+ const sec=new Set();kap.append(h("div",{class:"hint"},aciklama));
+ liste.forEach(l=>kap.append(h("label",{class:"hint",style:"display:block;cursor:pointer"},h("input",{type:"checkbox",on:{change:e=>{e.target.checked?sec.add(l.id):sec.delete(l.id);api("/api/izin",{aile,ids:[...sec]})}}})," "+l.baslik)))}
+
+/* ---------- İŞ SAYFALARI: her işin kendi sayfası ---------- */
+const IS={
+ kanal:{ikon:"🌍",ad:"Kanal ayarları",ne:"Kanalın açıklaması, anahtar kelimeleri ve para kazandıran ülkelerin dilleri. Videolara dokunmaz.",analiz:"kanal_incele",uygula:"kanal_uygula",geri:"kanal_geri",oUyg:"Kanal açıklaması, anahtar kelimeler ve dil çevirileri YouTube'a yazılacak (yedekli). Devam?",oGeri:"Kanal ayarı son yedeğe dönsün mü?",sonraki:"atif"},
+ atif:{ikon:"🎵",ad:"Müzik atıfı (telif)",ne:"Kayıtlı müziklerin lisansını resmi kaynaktan araştırır; atıf GEREKEN parçaların kredi satırı videonun açıklamasında yoksa ekler. Hiçbir şeyi silmez, doğrulanamayana atıf uydurmaz.",analiz:"atif_incele",uygula:"atif_uygula",geri:"atif_geri",oUyg:"Eksik müzik atıfları videoların açıklamasına eklenecek (yedekli, geri alınır). Devam?",oGeri:"Son atıf işlemi geri alınsın mı?",sonraki:"marka"},
+ marka:{ikon:"🏷️",ad:"Marka etiketi",ne:"Her videoya Enchanted Loops etiketlerini ve kanal bağlantılı bir satırı EKLER. Başlığa dokunmaz, hiçbir şeyi silmez.",analiz:"marka_incele",uygula:"marka_uygula",geri:"marka_geri",oUyg:"Videolara marka etiketi ve satırı eklenecek (yedekli). Devam?",oGeri:"Son marka işlemi geri alınsın mı?",sonraki:"seo"},
+ seo:{ikon:"🔎",ad:"SEO (başlık, açıklama, etiket)",ne:"Seçili videoların başlık, açıklama ve etiketini yeniden yazar. Çeviriler ayrı sayfada (Diller).",analiz:"opt_seo",uygula:"opt_uygula",geri:"opt_geri",oUyg:"İncelenen değişiklikler YouTube'a yazılacak (yedekli). Devam?",oGeri:"Eski hâline dönsün mü?",sec:true,sonraki:"diller"},
+ diller:{ikon:"🈯",ad:"Diller (çeviriler)",ne:"Seçili videolara başlık ve açıklama çevirileri ekler. Başlığın/açıklamanın kendisine dokunmaz.",analiz:"opt_dil",uygula:"opt_uygula",geri:"opt_geri",oUyg:"Çeviriler YouTube'a yazılacak (yedekli). Devam?",oGeri:"Eski hâline dönsün mü?",sec:true,sonraki:"vitrin"},
+ vitrin:{ikon:"🏆",ad:"Vitrin (listeler + Watch next)",ne:"Tema oynatma listeleri açar, en iyi videoyu başa koyar, açıklamalara 'Watch next:' bağlantıları ekler. Başlık/etikete dokunmaz.",analiz:"vitrin_incele",uygula:"vitrin_uygula",geri:"vitrin_geri",oUyg:"Listeler açılıp sıralanacak, açıklamalara 'Watch next' eklenecek (yedekli). Devam?",oGeri:"Son vitrin işlemi geri alınsın mı?",sonraki:"liste"},
+ liste:{ikon:"🎞️",ad:"Liste optimizasyonu",ne:"Programın kendi listelerinde fazlayı siler, azı doldurur. Senin elle yaptığın listelere dokunmaz.",analiz:"liste_incele",uygula:"liste_uygula",geri:"liste_geri",oUyg:"Listelerden video çıkarılacak/eklenecek (yedekli). Devam?",oGeri:"Son liste optimizasyonu geri alınsın mı?",sonraki:"yorum"},
+ yorum:{ikon:"💬",ad:"Yorumlar",ne:"Videolara kanal adına yorum yazar: sıradaki yeni/iyi video + oynatma listesi bağlantısı. (Sabitlemeyi API yapamaz; kayıttaki bağlantıdan sen sabitlersin.)",analiz:"yorum_incele",uygula:"yorum_uygula",geri:"yorum_geri",oUyg:"Yorumlar kanalın adıyla videolara YAZILACAK. Devam?",oGeri:"Yazılan son yorumlar SİLİNSİN mi?",sec:"opt",sonraki:"kapak"},
+ kapak:{ikon:"🖼️",ad:"Kapak promptu",ne:"Her video için TEK en iyi kapak promptunu yazar (başında videonun bağlantısı olur). Resmi sen Gemini/Flow'da yaparsın.",tek:true,kod:"kapak_prompt",et:"✍️ Seçili videoların promptunu yaz",sec:true,sonraki:"elle"},
+ elle:{ikon:"✋",ad:"Kart ve bitiş ekranı",ne:"YouTube bunları programlara AÇMIYOR, bu yüzden otomatik yapılamaz. Program neyin ekleneceğini hazırlar, sen Studio'da 2 tık yaparsın. (Önce 🏆 Vitrin analizi gerekir.)",tek:true,kod:"vitrin_elle",et:"📋 Elle yapılacaklar sayfasını aç",sonraki:null}
+};
+const IS_SIRA=["kanal","atif","marka","seo","diller","vitrin","liste","yorum","kapak","elle"];
+if(TAB==="isler"||(TAB.startsWith("j-")&&!IS[TAB.slice(2)]))TAB="ana";
+const sonIs=a=>(window._R||[]).find(r=>r.aile===a);
+function pIs(m,aile){
+ const c=IS[aile],ek=h("div"),durum=h("div",{class:"durum asamasatir"}),sonraki=h("div",{class:"card sonraki",id:"sonraki"});
+ m.append(...bas(c.ikon+" "+c.ad,c.ne));
+ if(c.sec===true)m.append(h("div",{class:"card"},h("h2",{},"🎯 Önce videoları seç"),secimListesi(aile==="kapak")));
+ if(c.sec==="opt")m.append(h("details",{class:"card"},h("summary",{},"🎯 İstersen video seç (boş bırakırsan en iyi 5 video)"),secimListesi(false)));
+ const O=()=>(c.sec===true||(c.sec==="opt"&&K.ids.length))?{kapsam:1}:{};
+ const AN=()=>calis(c.tek?c.kod:c.analiz,O()),UY=()=>calis(c.uygula,{onay:c.oUyg}),GE=()=>calis(c.geri,{onay:c.oGeri});
+ const S=(no,et,alt,fn)=>h("button",{class:"stp",on:{click:fn}},h("i",{},no),h("b",{},et),h("small",{},alt));
+ const s1=S("①","Analiz et","YouTube'a yazmaz",AN),s2=S("②","Uygula","YouTube'a yazar",UY),s3=S("③","Geri al","eski hâline döner",GE);
+ const sonrakiIs=c.sonraki?IS[c.sonraki]:null;
+ const gitSonraki=()=>git("j-"+c.sonraki);
+ const g=()=>{const a=(D.asamalar||{})[aile]||{asama:"yok"},A=a.asama,calisiyor=!!(D.is&&D.is.ad),son=sonIs(aile),
+   z=a.t?new Date(a.t*1000).toLocaleString("tr-TR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"";
+  const pr=(ad,ok,now)=>h("span",{class:"pr"+(ok?" ok":"")+(now?" now":"")},(ok?"● ":"○ ")+ad);
+  durum.innerHTML="";
+  if(c.tek)durum.append(pr(A==="uygulandi"?"Hazır ("+z+")":"Henüz yapılmadı",A==="uygulandi",A!=="uygulandi"));
+  else durum.append(pr("Analiz",A!=="yok"&&A!=="geri",A==="yok"||A==="geri"),"─",pr("Uygula",A==="uygulandi",A==="analiz"||A==="kuyruk"),"─",pr("Bitti"+(A==="uygulandi"?" ("+z+")":""),A==="uygulandi",false));if(A==="geri")durum.append(h("span",{class:"hint"},"  ↩️ geri alındı "+z));
+  if(!c.tek){s1.className="stp"+((A==="yok"||A==="geri")?" on":(A==="analiz"?" done":""));s2.className="stp"+((A==="analiz"||A==="kuyruk")?" on":"");s2.disabled=!(A==="analiz"||A==="kuyruk");s3.disabled=(A==="geri");s1.disabled=false}
+  const yeniHata=son&&(son.durum==="hata"||son.durum==="durduruldu"||son.durum==="bekliyor")&&son.bit>(a.t||0);
+  let t="",b=[];
+  if(calisiyor){t="⏳ Bir iş çalışıyor ("+D.is.ad+"). Bitince sayfa seni buraya getirir ve sıradaki adımı gösterir."}
+  else if(yeniHata&&son.durum==="bekliyor"){t="⏰ YouTube günlük limiti dolu. Bu iş limit yenilenince OTOMATİK tekrar denenecek (programı açık bırak).";b=[btn("🔁 Şimdi tekrar dene",()=>api("/api/tekrar",{n:son.n}).then(tick),"p"),btn("❌ Otomatik tekrarı iptal et",()=>api("/api/bekleyen_sil",{n:son.n}).then(tick),"d s")]}
+  else if(yeniHata){t="❌ Son iş hata verdi: "+(son.sonuc||"")+" (ayrıntı aşağıdaki iş kutusunda)";b=[btn("🔁 Tekrar dene",()=>api("/api/tekrar",{n:son.n}).then(tick),"p")]}
+  else if(c.tek){
+   if(A==="uygulandi"){t=aile==="kapak"?"🟢 Prompt(lar) hazır. Aşağıda videonun yanındaki 📋 düğmesiyle kopyala, Gemini'ye yapıştır.":"🟢 Sayfa hazırlandı (Studio'da kart/bitiş ekranını ekle, kutuyu işaretle).";b=[aile==="kapak"?btn("📋 İşaretli videoların hepsini kopyala",()=>promptTopla(),"p"):null,sonrakiIs?btn("➡️ Sıradaki: "+sonrakiIs.ikon+" "+sonrakiIs.ad,gitSonraki,"p s"):null,btn("🔁 Yeniden yap",AN,"s")]}
+   else{t=aile==="kapak"?"Önce yukarıdan videoları işaretle, sonra düğmeye bas.":"Önce 🏆 Vitrin'de analiz yapmış olmalısın.";b=[btn(c.et,AN,"p")]}}
+  else if(A==="yok"||A==="geri"){t=(A==="geri"?"↩️ Geri alındı. ":"")+"Başlamak için ① Analiz et. Hiçbir şey yazılmaz; sadece ne olacağını görürsün."+(c.sec===true?" (Önce yukarıdan video seç.)":"");b=[btn("① 🔎 Analiz et",AN,"p")]}
+  else if(A==="analiz"){t="🟡 Analiz tamam, YouTube'a HENÜZ YAZILMADI. "+(a.ozet||"")+" Beğendiysen ② Uygula.";b=[btn("② ✅ Uygula (YouTube'a yazar)",UY,"p"),btn("🔎 Yeniden analiz",AN,"s")]}
+  else if(A==="kuyruk"){t="⏸ YouTube günlük limiti doldu, iş yarım kaldı. Limit yenilenince (~10:00) ② Uygula'ya bas, kaldığı yerden devam eder.";b=[btn("② ✅ Uygula (devam)",UY,"p")]}
+  else{t="🟢 BİTTİ! "+(a.ozet||"");b=[sonrakiIs?btn("➡️ Sıradaki iş: "+sonrakiIs.ikon+" "+sonrakiIs.ad,gitSonraki,"p"):null,btn("↩️ Geri al",GE,"d s"),btn("🔎 Yeniden analiz",AN,"s")]}
+  sonraki.innerHTML="";sonraki.append(h("h2",{},"👉 ŞİMDİ YAPACAĞIN"),h("div",{},t),h("div",{class:"row",style:"margin-top:10px"},...b));
+  const ex=EKSTRA[aile];if(ex)ex(ek)};
+ durum._g=g;
+ m.append(durum,sonraki);
+ if(!c.tek)m.append(h("div",{class:"card"},h("h2",{style:"font-size:.95rem"},"Adımlar (istersen elle de basabilirsin)"),h("div",{class:"stepper",style:"grid-template-columns:repeat(3,1fr)"},s1,s2,s3)));
+ m.append(ek);
+ if(aile==="atif"){const ta=h("textarea",{style:"min-height:120px;width:100%",placeholder:"Cozy Fire - Kevin MacLeod\ncabin | Snow Walk - Sanatçı Adı"});ta.value=((D.ayar||{}).muzik_parcalar)||"";
+  m.append(h("div",{class:"card"},h("h2",{style:"font-size:.95rem"},"🎵 Videolarda kullandığın müzikler"),h("div",{class:"hint"},"Her satıra bir parça: Parça - Sanatçı. Sadece bazı videolardaysa başına videonun başlığında geçen bir kelime ve | koy (örnek: cabin | Snow Walk - Sanatçı). Başında kelime yoksa HER videoda kullanıldığı varsayılır."),ta,
+   h("div",{class:"row",style:"margin-top:8px"},btn("💾 Kaydet",()=>api("/api/ayar",{muzik_parcalar:ta.value}).then(()=>toast("Kaydedildi")).catch(e=>toast(e.message,1)),"p s"))),
+  h("div",{class:"card"},h("b",{},"ℹ️ Telif (Content ID) iddialarını program göremez. "),h("span",{class:"hint"},"YouTube bunları sadece Studio'da gösterir (Studio → Telif hakkı). Bu sayfa sadece ATIF gerektiren müziklerin kredi satırlarını açıklamalara ekler."),h("div",{class:"row",style:"margin-top:8px"},btn("🔗 YouTube Studio'yu aç",()=>window.open("https://studio.youtube.com","_blank"),"s"))))}
+ if(aile==="yorum")m.append(h("div",{class:"card"},h("div",{class:"hint"},"Yorum yazmak için Google'dan ayrı bir izin gerekir (tek seferlik)."),btn("🔑 Yorum izni ver",()=>calis("yorum_baglan"),"s")));
+ m.append(h("div",{class:"card"},h("h2",{style:"font-size:.95rem"},"📦 Bu işin kutusu (başlama, bitiş, tüm adımlar)"),isKonteyner("",1,aile,"0")));
+ g()}
+const EKSTRA={
+ marka:k=>izinKutulari("marka",k,[{id:"kilitli_atla",baslik:"🔒 Kilitli (işlenmiş) videolara dokunma (işaretlemezsen onlara da SADECE ekleme yapılır)"}],"Seçenek:"),
+ vitrin:k=>izinKutulari("vitrin",k,((D.vitrin||{}).ozet||{}).sor||[],"❓ Senin elle yaptığın şu listelerle aynı adlı liste var. Değiştirilsin mi? (işaretlemezsen DOKUNULMAZ)"),
+ liste:k=>izinKutulari("liste",k,D.liste_sil||[],"🗑️ Şu listeler 3'ten az videoyla kaldı. İşaretlediklerin SİLİNİR (geri alınca yeniden kurulur); işaretlemezsen kalır.")};
+function pAna(m){const k=D.kontrol||{};
+ m.append(...bas("🏠 Başlangıç","Her iş kendi sayfasında: ① Analiz → ② Uygula → ③ Geri al. Aşağıdaki sırayla ilerle ya da istediğin işe gir."));
+ if(D.kontrol&&!k.google)m.append(kart(h("b",{},"⚠️ YouTube bağlı değil. "),btn("Bağlan",()=>calis("google_baglan"),"p s")));
+ if(D.kontrol&&!k.gemini)m.append(kart(h("b",{},"⚠️ Gemini anahtarı yok. "),btn("Ayarlar'a git",()=>git("ayar"),"p s")));
+ m.append(h("div",{class:"card"},h("b",{},"🩺 Videoları göremiyor musun? "),btn("🩺 Sorun bul",()=>calis("tani"),"p s"),h("div",{class:"hint"},"Bağlantıyı, doğru kanalı ve video sayısını adım adım kontrol eder; ne yapman gerektiğini söyler."),isKonteyner("tani",1,"","")));
+ IS_SIRA.forEach((a,i)=>{const c=IS[a],pl=h("span",{class:"pill"}),tg=h("span",{class:"hint"}),
+  r=h("button",{class:"row2 asamasatir",on:{click:()=>git("j-"+a)}},h("span",{class:"rn"},String(i+1)),h("span",{class:"rt"},h("b",{},c.ikon+" "+c.ad),h("small",{},c.ne.split(". ")[0].slice(0,110))),tg,pl);
+  r._g=()=>{const A=((D.asamalar||{})[a]||{}).asama||"yok",p=ASAMA_PILL[A]||ASAMA_PILL.yok,sira=IS_SIRA.find(x=>(((D.asamalar||{})[x]||{}).asama)!=="uygulandi");
+   pl.className="pill p-"+A;pl.textContent=p[0]+" "+p[1];tg.textContent=(a===sira?"👉 sıradaki":"");r.className="row2 asamasatir"+(a===sira?" next":"")};
+  r._g();m.append(r)});
+ m.append(h("h2",{style:"margin:20px 0 8px"},"📦 Son işler"),isKonteyner("",3));
+ ANA_DURUM=null}
+function asamaKart(){return h("div",{class:"card asama"})}
+function asamaCiz(){document.querySelectorAll(".asama").forEach(k=>{k.innerHTML="";const i=D.is||{},o=D.ozet,sh=D.sihirbaz||{};let r;
+ if(i.ad)r=["⏳ ŞU AN ÇALIŞIYOR: "+i.ad+" ("+i.sn+" sn)","Bitmesini bekle. Bitince sonuç aşağıda 'Ne oluyor?' ve Kayıt'ta görünür."];
+ else if(o&&sh.plan_hazir)r=["🟡 İNCELEME TAMAM — YouTube'a HENÜZ YAZILMADI",o.degisen+" video yeniden yazılacak, "+o.sadece_dil+" videoya sadece dil eklenecek (toplam "+o.toplam+"). SIRADAKİ: '② Uygula' (YouTube'a yazar). Vazgeçmek için: planı iptal et."];
+ else if(sh.opt_yapildi)r=["🟢 UYGULANDI — değişiklikler YouTube'a yazıldı","Bir şey yapman gerekmiyor. Beğenmezsen '↩️ Geri al'. Yeni iş için '① İncele'."];
+ else r=["⚪ HENÜZ İNCELEME YAPILMADI","Başlangıç: videoları işaretle → '① İncele' (YouTube'a hiçbir şey yazmaz). Sonra '② Uygula'."];
+ k.append(h("b",{},r[0]),h("div",{class:"hint"},r[1]))})}
+function kanalTekKart(){const son=h("div",{class:"hint"},"…");
+ api("/api/kanal_son").then(r=>{son.textContent=r.var?"Son işlem: kanal ayarı yapıldı ("+r.t+"). Yedek var, geri alabilirsin.":"Henüz kanal ayarı yapılmadı."}).catch(()=>{son.textContent=""});
+ return kart(h("h2",{},"🌍 Kanal ayarı — tek düğme"),h("div",{class:"hint"},"Sadece KANALIN ayarları: açıklama, anahtar kelimeler ve YouTube'da en çok para kazandıran ülkelerin dilleri (mümkün olduğu kadar çok dil). Videolara dokunmaz. Önce yedek alır, sonra yazar, sonra kontrol eder."),son,
+  btn("🌍 Kanal ayarını yap (hemen yazar)",()=>{calis("kanal_tek",{onay:"Kanal açıklaması, anahtar kelimeler ve dil çevirileri YouTube'a yazılacak (yedeği alınır, geri alınabilir). Devam?"})},"p"),
+  btn("↩️ Kanalı geri al",()=>{calis("kanal_geri",{onay:"Kanal ayarı son yedeğe dönsün mü?"})},"d s"),isKonteyner("kanal_tek,kanal_geri",1))}
+
+const ASAMA_PILL={yok:["⚪","Başlamadı"],analiz:["🟡","Analiz tamam"],uygulandi:["🟢","Tamamlandı"],geri:["↩️","Geri alındı"],kuyruk:["⏸","Kuyrukta"]};
+function kotaBanner(){const b=h("div",{class:"asamasatir kotab",style:"display:none"});
+ b._g=()=>{const k=D.kota_limit||{},bek=k.bekleyen||[];b.innerHTML="";if(!k.dolu&&!bek.length){b.style.display="none";return}b.style.display="";
+  const kalan=Math.max(0,(k.sifirlanma||0)-Date.now()/1000),sa=Math.floor(kalan/3600),dk=Math.floor(kalan%3600/60),saat=new Date((k.sifirlanma||0)*1000).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"});
+  b.append(h("b",{},k.dolu?"⏸ YouTube günlük limiti DOLU":"⏰ Bekleyen işler var"),
+   h("div",{style:"margin:4px 0"},k.dolu?"Yeniden açılmasına "+sa+" sa "+dk+" dk var (saat ~"+saat+"). Bekleyen "+bek.length+" iş o zaman OTOMATİK tekrar denenecek. Programı açık bırak.":bek.length+" iş limit yenilenince otomatik başlayacak."),
+   bek.length?h("div",{class:"hint"},"Bekleyen: "+bek.map(x=>x.ad).join(" · ")):null,
+   h("div",{class:"hint"},"ℹ️ Başka Google HESABI denemek limiti değiştirmez: limit hesaba değil, Google Cloud PROJESİNE (client_secret dosyası) bağlıdır. Yeni bir Google Cloud projesi açıp onun client_secret.json dosyasını indirirsen limit sıfırdan başlar."),
+   h("div",{class:"row"},btn("🔄 Başka proje/hesapla bağlan",()=>calis("google_yeni",{onay:"Eski girişler 'eski_girisler' klasörüne alınır (silinmez), yeniden Google girişi istenir. Yeni projenin client_secret dosyasını önce bu klasöre ya da İndirilenler'e koy. Devam?"}),"s"),
+    bek.length?btn("🔁 Bekleyenleri şimdi dene",()=>api("/api/bekleyen_simdi",{}).then(tick).catch(e=>toast(e.message,1)),"s"):null,
+    bek.length?btn("❌ Bekleyenleri iptal et",()=>api("/api/bekleyen_sil",{}).then(tick),"d s"):null))};
+ b._g();return b}
+function pAnaEski(m){const k=D.kontrol||{};
+ m.append(...bas("🏠 Ana Ekran","Sadece 3 adım: ① videoları işaretle → ② ne yapılacağını seç → ③ sonucu izle."));
+ if(D.kontrol&&!k.google)m.append(kart(h("b",{},"⚠️ YouTube bağlı değil. "),btn("Bağlan",()=>calis("google_baglan"),"p s")));
+ if(D.kontrol&&!k.gemini)m.append(kart(h("b",{},"⚠️ Gemini anahtarı yok. "),btn("Ayarlar'a git",()=>git("ayar"),"p s")));
+ const bs=(n,t)=>h("h2",{style:"margin:16px 0 8px"},h("span",{class:"no"},n),t);
+ m.append(asamaKart(),bs(1,"Hangi videolar?"),secimListesi(false));
+ videolariYukle().then(()=>{if(TAB==="ana"||TAB==="klasik")listeYenile()});
+ m.append(bs(2,"Ne yapalım?"),kanalTekKart());
+ const tile=(b,a,...c)=>h("div",{class:"card"},h("h2",{},b),h("div",{class:"hint"},a),h("div",{},...c));
+ m.append(h("div",{class:"tiles3"},
+  tile("🚀 TAM OPTİMİZASYON","İşaretli videolar için HER ŞEY: başlık, açıklama, etiket, kategori/dil ayarları, akıllı dil çevirileri (en çok kazandıran ülkelere göre), oynatma listeleri. Yedek alınır, geri alınabilir.",
+   btn("🚀 Hepsini yap",()=>calis("tam_opt",{kapsam:1,onay:"İşaretli videolar için SEO + diller + oynatma listeleri YouTube'a UYGULANACAK (yedeği alınır, 'Geri al' ile dönülür). Devam?"}),"p"),btn("🌍 Dil araştırması →",()=>git("kanal"),"s")),
+  tile("🔎 SEO + Diller","Başlık, açıklama, etiket ve çevirileri düzeltir. Önce İNCELER (değiştirmez), sen onaylayınca UYGULAR. Zaten iyi olanlara dokunmaz.",
+   btn("① İncele",()=>calis("opt_analiz",{kapsam:1}),"p"),btn("② Uygula",()=>calis("opt_uygula",{onay:"İncelenen değişiklikler YouTube'a uygulanacak (yedeği alınır). Devam?"}),"p"),btn("↩️ Geri al",()=>calis("opt_geri",{onay:"Eski hâline dönsün mü?"}),"s")),
+  tile("🖼️ Kapak promptu","Resmi program çizmez. İşaretli videolar için en uygun kapak promptunu yazar; sen Gemini/Flow'da kullanırsın.",
+   btn("✍️ Prompt yaz (işaretliler)",()=>calis("kapak_prompt",{kapsam:1}),"p"),btn("📋 Hepsini kopyala",()=>promptTopla(),"s"),btn("Kapak sekmesi →",()=>git("kapak"),"s"))));
+ m.append(zorlaKutu());
+ m.append(bs(3,"Ne oluyor? (her işin kutusu)"),isKonteyner("",6));
+ ANA_DURUM=h("div",{class:"card"});m.append(ANA_DURUM);anaDurumCiz()}
+function pEski(m){m.append(h("div",{class:"hint"},"Eski ekranın bütün özellikleri burada çalışır: video paketi, deneme, müzik ayarı, zamanlama, kurulum sihirbazı…"),
+ h("iframe",{src:"/eski?pin="+encodeURIComponent(PIN),style:"width:100%;height:calc(100vh - 150px);border:1px solid var(--c);border-radius:12px;background:#fff"}))}
+function pBasla(m){const k=D.kontrol||{};
+ m.append(...bas("Hoş geldin 👋","Önce aşağıdaki bağlantıları kontrol et, sonra ne yapmak istediğini seç."));
+ const ck=(ok,ad,not,fn,fl)=>h("div",{class:"ck"+(ok?" ok":"")},h("i",{class:"d"}),h("span",{},ad,h("div",{class:"hint",style:"margin:0"},ok?"Hazır":not)),!ok&&fn?btn(fl,fn,"s"):null);
+ m.append(kart(h("h2",{},"Bağlantılar"),
+  ck(k.google,"YouTube (Google)","Kanalına bağlanmak için gerekli",()=>calis("google_baglan"),"Bağlan"),
+  ck(k.gemini,"Gemini (yapay zekâ)","Başlık, çeviri ve kapak promptları için gerekli",()=>git("ayar"),"Anahtarı ekle"),
+  ck(k.ffmpeg,"FFmpeg (video yapımı)","Kurulu değil",null),
+  ck(k.freesound,"Freesound (doğa sesi)","İsteğe bağlı",()=>git("ayar"),"Ekle"),
+  ck(k.telegram,"Telegram bildirimi","İsteğe bağlı",()=>git("ayar"),"Bağla")));
+ m.append(h("h2",{},"Ne yapmak istiyorsun?"),h("div",{class:"tiles"},
+  ...[["video","🎬 Yeni video yap","Fikir bul, videoyu hazırla, yayınla"],["kapak","🖼️ Kapak yap","Profesyonel küçük resimler (Flow veya Gemini)"],["kanal","🛠️ Kanalı düzelt","Başlık, açıklama, diller"],["rapor","📊 Rapor gör","İzlenme ve kapak puanları"]]
+  .map(x=>h("button",{class:"tile",on:{click:()=>git(x[0])}},h("b",{},x[1]),h("span",{},x[2])))));
+ const kt=D.kota;if(kt&&kt.aktif)m.append(kart(h("b",{},"⏳ YouTube günlük limiti doldu"),h("div",{class:"hint"},`Yaklaşık ${kt.kalan_dk} dk sonra (saat ${kt.saat}) yeniden dene. Yayınlama işleri o zamana kadar bekler.`),btn("Limit işaretini kaldır",()=>calis("kota_sifirla"),"s")));
+ if((D.videolar||[]).length)m.append(kart(h("h2",{},"Son hazırlanan videolar"),...D.videolar.map(v=>h("div",{class:"hint"},(v.tamam?"✅ ":"⏳ ")+v.baslik+" · "+v.dil+" dil"))))}
+
+function pVideo(m){
+ m.append(...bas("🎬 Video Yap","Soldan sağa 3 adım: fikir, malzeme, üretim. İstersen hepsini otomatik yaptır."));
+ const f=D.fikir;
+ m.append(adim(1,"Fikir",f?h("div",{class:"hint"},"Hazır fikir: "+(f.baslik||f.title||f.name||JSON.stringify(f).slice(0,300))):h("div",{class:"hint"},"Henüz fikir yok."),
+  islem("fikir","💡 Yeni fikir bul","Kanalın verisine bakıp bir sonraki video fikrini önerir.")));
+ const yuk=(url,acc)=>h("input",{type:"file",accept:acc,multiple:"",on:{change:async e=>{for(const fl of e.target.files){const r=await fetch(url+encodeURIComponent(fl.name),{method:"POST",headers:{"X-Pin":PIN},body:fl});toast(r.ok?"✅ "+fl.name:"⚠️ "+fl.name,!r.ok)}tick()}}});
+ m.append(adim(2,"Malzeme",h("div",{class:"hint"},`Görsel: ${(D.gorseller||[]).length} · Video klip: ${(D.klipler||[]).length}`),
+  h("div",{class:"act"},h("div",{},h("div",{},"🖼️ Görsel ekle"),yuk("/api/gorsel?ad=","image/*"))),h("div",{class:"act"},h("div",{},h("div",{},"🎞️ Klip ekle"),yuk("/api/klip_yukle?ad=","video/*"))),
+  D.kontrol&&D.kontrol.gpu?islem("gorsel_gpu","🎨 Görseli bilgisayarım çizsin","RTX kartınla fikre uygun görsel üretir."):null,
+  islem("muzik_ara","🎵 Müzik atıflarını araştır","Kullanılan müziklerin açıklama atıfını hazırlar.")));
+ m.append(adim(3,"Üret ve yayınla",
+  islem("uret","🎬 Videoyu hazırla","Görsel + müzik + ses ile videoyu üretir. YouTube'a yüklemez."),
+  islem("uret_yayin","🚀 Hazırla ve yayınla","Videoyu yapar, başlık-açıklama-çeviriyi yazar ve YouTube'a yükler.",{cls:"p",onay:"Video hazırlanıp YouTube'a yüklenecek. Devam?"}),
+  islem("yayin_bekle","⏳ Yükleme bekleyenleri gönder","Hazır olup kota yüzünden bekleyen videoları yükler.")));
+ m.append(kart(h("h2",{},"🤖 Otomatik"),islem("oto_gun","Tam otomatik gün","Fikir → video → yayın, hepsini tek başına yapar.",{onay:"Tam otomatik gün başlasın mı?"}),islem("tum_gun","Bugünün tüm işi","Günlük rutini çalıştırır."),
+  h("div",{class:"hint"},"Her gün otomatik çalışması için: Ayarlar → Otomatik mod.")))}
+
+function lbAc(v){const b=$("lb");b.innerHTML="";b.classList.add("on");
+ const g=h("div",{class:"lbg"});[["A","A (yüklenecek)"],["B","B"],["C","C (yazısız)"]].forEach(x=>{const i=h("img",{src:imgsrc(v.id,x[0])});const f=h("figure",{},i,x[1]);i.onerror=()=>f.remove();g.append(f)});
+ b.append(h("div",{class:"lbi"},h("div",{class:"row"},h("b",{},v.baslik),btn("✕ Kapat",()=>b.classList.remove("on"),"s")),g))}
+$("lb").onclick=e=>{if(e.target.id==="lb")$("lb").classList.remove("on")};
+function galeriCiz(kutu){kutu.innerHTML="";const L=(V||[]).filter(v=>v.hazir||v.yuklendi);
+ if(!L.length){kutu.append(h("div",{class:"hint"},"Henüz hazır kapak yok. ③ ile bitirince ya da Gemini çizince burada görünür."));return}
+ L.forEach(v=>{const i=h("img",{src:imgsrc(v.id,"A"),loading:"lazy"});const f=h("figure",{class:"gt",on:{click:()=>lbAc(v)}},i,h("figcaption",{},v.baslik.slice(0,48)+(v.yuklendi?" ✅":"")));i.onerror=()=>f.remove();kutu.append(f)})}
+function anaKart(){const s=h("textarea",{style:"min-height:260px;max-width:100%"}),t=h("textarea",{style:"min-height:200px;max-width:100%"}),durum=h("span",{class:"chip"},"…");
+ const yukle=r=>{s.value=r.sahne;t.value=r.tipo;durum.textContent=r.ozel?"✏️ senin düzenlemen":"varsayılan"};
+ api("/api/ana_prompt").then(yukle).catch(()=>{});
+ return h("details",{class:"card"},h("summary",{style:"cursor:pointer;font-weight:700"},"📜 Ana prompt — tüm kapakların temeli ",durum),
+  h("div",{class:"hint"},"Bütün promptlar bu kurallara göre yazılır. Sahne kuralları resmin nasıl olacağını, yazı kuralları fontu ve yazının yerini belirler. {HOOK} yazının yeri; silme."),
+  h("b",{},"Sahne kuralları"),s,h("div",{style:"height:8px"}),h("b",{},"Yazı (font) kuralları"),t,
+  h("div",{style:"margin-top:8px"},btn("💾 Kaydet",()=>api("/api/ana_prompt",{sahne:s.value,tipo:t.value}).then(r=>{yukle(r);toast("Kaydedildi")}).catch(e=>toast(e.message,1)),"p"),
+   btn("↩️ Varsayılana dön",()=>api("/api/ana_prompt",{sifirla:true}).then(r=>{yukle(r);toast("Varsayılan geri geldi")}),"s"),
+   btn("♻️ İşaretli videoların promptlarını yeniden yaz",()=>calis("kapak_prompt_yeniden",{kapsam:1}),"s")),
+  h("div",{class:"hint"},"Not: Eski promptlar kendiliğinden değişmez; '♻️ yeniden yaz' ile yenilenir. '📋 Yazılı kopyala' her zaman güncel yazı kuralını kullanır."))}
+async function promptTopla(){if(!K.ids.length)return toast("Önce listeden video işaretle",1);let t="";
+ for(const id of K.ids){try{const pj=await api("/api/kapak_promptlar?id="+id),kv=pj.kavramlar||[];if(!kv.length)continue;const c=kv[Math.min(pj.secim||0,kv.length-1)],v=(V||[]).find(x=>x.id===id);t+=(v?v.baslik:id)+"\n"+(c.yazili||c.prompt)+"\n\n"}catch(e){}}
+ if(!t)return toast("İşaretli videolarda prompt yok. Önce '✍️ Prompt yaz'.",1);kopyala(t);toast("📋 Promptlar kopyalandı")}
+function pKapak(m){
+ m.append(...bas("🖼️ Kapak Promptları","Program resim ÇİZMEZ. Her video için en uygun kapak promptunu yazar, sen Gemini/Flow'da kullanırsın."));
+ const say=h("b",{class:"chip y"},K.ids.length+" video seçili");sayaclar.push(say);
+ m.append(h("div",{class:"kb"},h("div",{},"🎯 ",say,h("span",{class:"hint"}," ← önce aşağıdan video işaretle")),
+  h("div",{class:"row",style:"margin-top:6px"},
+   btn("✍️ Seçililerin promptunu yaz",()=>calis("kapak_prompt",{kapsam:1}),"p s"),btn("♻️ Yeniden yaz",()=>calis("kapak_prompt_yeniden",{kapsam:1}),"s"),btn("📋 Seçililerin hepsini kopyala",()=>promptTopla(),"s")),
+  h("div",{class:"hint"},"Sıra: ① Prompt yaz (YouTube'a dokunmaz) → ② Videoda 🔍 Aç → 📋 Kopyala → ③ Gemini/Flow'da resmi yap. Kapağı YouTube'a sen yüklersin.")));
+ m.append(anaKart());
+ m.append(kart(h("h2",{},"📦 Prompt işleri"),isKonteyner("kapak_prompt,kapak_prompt_yeniden",2)));
+ m.append(secimListesi(true));
+ videolariYukle().then(()=>{if(TAB==="kapak")listeYenile()})}
+async function detay(v,kutu){kutu.innerHTML="Yükleniyor…";let pj={};try{pj=await api("/api/kapak_promptlar?id="+v.id)}catch(e){}
+ kutu.innerHTML="";const kv=pj.kavramlar||[];
+ if(!kv.length){kutu.append(h("div",{class:"hint"},"Henüz prompt yok. ",btn("✍️ Sadece bu videonun promptunu yaz",()=>calis("kapak_prompt",{id:v.id}),"s")));return}
+ kv.forEach((c,i)=>{const on=(pj.secim||0)===i;kutu.append(h("div",{class:"kv"+(on?" on":"")},h("div",{class:"row"},h("b",{},(i+1)+". "+c.name),h("span",{class:"chip"},"başlık: "+c.hook),
+   kv.length>1?h("label",{class:"hint",style:"margin-left:auto"},h("input",{type:"radio",name:"s"+v.id,checked:on?"":null,on:{change:async()=>{await api("/api/kapak_secim",{id:v.id,secim:i});toast("Seçildi: "+c.name)}}})," Bunu seç"):null),
+   h("pre",{},c.prompt),h("div",{},btn("📋 Yazısız kopyala",()=>{kopyala(c.prompt);toast("Kopyalandı (yazısız)")},"s"),btn("📋 Yazılı kopyala",()=>{kopyala(c.yazili||c.prompt);toast("Kopyalandı (başlık da yazılı)")},"s"))))});
+ kutu.append(h("div",{class:"row"},btn("♻️ Bu videonun promptunu yeniden yaz",()=>calis("kapak_prompt_yeniden",{id:v.id}),"s")))}
+
+function dilKart(){const k=h("div",{class:"hint"},"Yükleniyor…");
+ const yukle=()=>api("/api/dil_arastirma").then(r=>{k.innerHTML="";
+  k.append(h("div",{class:"hint"},"Kaynak: "+r.kaynak),
+   h("div",{style:"margin:6px 0"},h("b",{},"Para kazandıran izleyici ülkeleri: "),...r.ulkeler.map(u=>h("span",{class:"chip"},u.kod+" %"+u.pay+" · gelir "+u.rpm))),
+   h("div",{style:"margin:6px 0"},h("b",{},"Çeviri dilleri (✓ = seçili, skor yüzdesi): "),...r.diller.map(d=>h("span",{class:"chip "+(d.secili?"g":"")},(d.secili?"✓ ":"")+d.ad+" %"+d.yuzde))),
+   h("details",{},h("summary",{class:"hint",style:"cursor:pointer"},"Dayanak ve kaynaklar"),h("div",{class:"hint"},"Skor = izleyici payı × ülkenin reklam geliri sırası × o ülkede o dili konuşanların payı. Kaynaklar farklı dolar rakamları veriyor; sadece ortak SIRALAMA kullanıldı. İzleyici dağılımı benzer uyku/ambiyans kanallarının tahminidir; 'Analitik izni' ile kendi gerçek verin kullanılır."),...r.kaynaklar.map(x=>h("div",{class:"hint",style:"margin:0"},"• "+x))))}).catch(()=>{k.textContent="Okunamadı"});
+ yukle();
+ return kart(h("h2",{},"🌍 Akıllı dil araştırması"),h("div",{class:"hint"},"Hangi dillere çevrileceği para ve izleyici verisine göre otomatik seçilir (Ayarlar: 'Akıllı')."),k,
+  btn("🌍 Dilleri araştır / yenile",()=>{calis("dil_arastir").then(()=>setTimeout(yukle,4000))},"p s"),btn("📈 Kendi izleyici ülkelerimi kullan (izin ver)",()=>calis("analitik_baglan"),"s"),
+  h("div",{class:"hint"},"İzin sadece izleyici istatistiğini OKUR; mevcut girişini bozmaz. İlk seferde Google Cloud'da 'YouTube Analytics API'yi etkinleştirmen gerekebilir (program söyler)."),isKonteyner("dil_arastir,analitik_baglan",1))}
+function studioKart(){const L=[["Bitiş ekranı + kartlar","Studio → video → Düzenleyici: son 20 sn'ye 'en iyi video' + abone ol. API ile yapılamaz."],["Yorum ayarları","Şu an 'Temel' + 'En beğenilen' (iyi). Her videoda en üste kendi yorumunu sabitle (API sabitleyemez)."],["Otomatik bölüm / yerler / kavramlar","Ambiyans videolarında etkisi küçük; 'Otomatik yerler' ve 'Kavramlar' kapalı kalabilir. API'de yok."],["Shorts remiksi","Açık bırak: videonun parçaları Shorts'a yayılır. API'de yok."],["Abonelere bildirim","Yeni video yüklerken açık; toplu düzenlemede kapalı tut."],["Test ve Karşılaştır","Program her video için A, B, C kapağı üretiyor: Studio → Testler'de üçünü yükleyip dene."],["Kitle / yapay zekâ / lisans","Çocuklara özel: Hayır ✓. Yapay zekâ bildirimi, yerleştirme, istatistik, lisans: program zaten uyguluyor."]];
+ return kart(h("h2",{},"📋 Studio'da elle yapılacaklar"),h("div",{class:"hint"},"YouTube bu ayarları API'ye açmıyor; program yapamaz. Önerilen değerler:"),...L.map(x=>h("div",{class:"act"},h("div",{},h("b",{},x[0]),h("div",{class:"hint",style:"margin:0"},x[1])))))}
+function pKanal(m){const yeni=()=>ciz();
+ m.append(...bas("🛠️ Kanalı Düzelt","Eski videoların başlık, açıklama, etiket ve çevirilerini düzeltir. Önce incele, sonra uygula; her şey geri alınabilir."));
+ m.append(kart(h("h2",{},"🧭 Kanal ayarı, Vitrin, Liste, Yorum vb. artık kendi sayfasında (sol menü: İŞLER)"),h("div",{class:"hint"},"Her işte ① Analiz → ② Uygula → ③ Durum → ④ Geri al var."),btn("Kanal ayarları sayfasına git →",()=>git("j-kanal"),"p")),asamaKart(),claudeKart());
+ m.append(h("div",{class:"hint"},"Önce aşağıdan video işaretle (ya da Hepsi). Düğmeler sadece işaretlilere uygulanır."),secimListesi(false));
+ videolariYukle().then(()=>{if(TAB==="kanal")listeYenile()});
+ m.append(kart(zorlaKutu()));
+ m.append(kart(h("h2",{},"✏️ Satırdaki video işleri"),isKonteyner("video_seo,video_dil,video_geri",3)));
+ m.append(adim(1,"İncele (YouTube'a HİÇBİR ŞEY yazmaz)",islem("opt_analiz","🔎 Seçili videoları incele","Her video için öneri hazırlar, YouTube'a dokunmaz.",{kapsam:1}),islem("opt_yeni","🆕 Sadece yeni videoları incele","Son yüklenen videolara bakar."),isKonteyner("opt_analiz,opt_yeni",1)));
+ m.append(adim(2,"Neyi düzeltelim?",
+  islem("opt_seo","✏️ Başlık / açıklama / etiket","Çeviriler hariç SEO düzeltmesi hazırlar.",{kapsam:1}),
+  islem("opt_dil","🌍 Sadece diller (çeviriler)","Seçili videolara eksik dilleri ekler.",{kapsam:1}),
+  islem("opt_hizli","⚡ Diller + 1 video denemesi","Önce tek videoda dener, sonuç iyiyse devam edersin.",{kapsam:1}),
+  islem("opt_deneme","🧪 Sadece 1 deneme videosu","Tek videoda sonucu gör.",{kapsam:1}),
+  h("div",{class:"act"},h("div",{},h("div",{},"Dil paketi: "),h("select",{on:{change:e=>api("/api/ayar",{diller:e.target.value}).then(()=>toast("Kaydedildi"))}},
+   ...[["akilli","Akıllı: para + izleyici araştırması (önerilen)"],["gelir","Gelir odaklı (12 dil)"],["dengeli","Dengeli (31 dil)"],["erisim","Erişim odaklı"]].map(x=>h("option",{value:x[0],selected:((D.ayar||{}).diller||"akilli")===x[0]?"":null},x[1]))),h("div",{class:"hint"},`Şu an ${D.dil_sayisi||0} dil aktif.`))),isKonteyner("opt_seo,opt_dil,opt_hizli,opt_deneme",1)));
+ m.append(adim(3,"Uygula (YouTube'a YAZAR) veya geri al",
+  islem("opt_uygula","✅ Hazırlananları YouTube'a uygula","Önceki videoyu yedekler, sonra değiştirir.",{cls:"p",onay:"Hazırlanan değişiklikler YouTube'a uygulanacak (yedeği alınır). Devam?"}),
+  islem("opt_geri","↩️ Geri yükle","Uygulanan değişiklikleri eskisine döndürür.",{onay:"Eski hâline dönsün mü?"}),
+  islem("opt_iptal","🗑️ Hazırlanan planı iptal et","Uygulamadan vazgeç.",{}),islem("opt_sifirla","🔄 Yeni işlem başlat","Eski planı temizler."),
+  islem("kota_sifirla","🔓 Limit işaretini kaldır","YouTube kotası dolduysa ve yenilendiğini biliyorsan."),isKonteyner("opt_uygula,opt_geri,opt_iptal,opt_sifirla",1)));
+ m.append(dilKart());
+ m.append(kart(h("h2",{},"🎞️ Oynatma listeleri"),h("div",{class:"hint"},"Videoları konularına göre listelere koyar (Christmas, Rain, Fireplace…), eksik listeleri açar. Hiçbir şeyi silmez. İzleme süresini artırır."),btn("🎞️ İşaretli videoları listelere ekle",()=>calis("playlist_duzenle",{kapsam:1}),"p"),isKonteyner("playlist_duzenle",1)));
+ m.append(studioKart());
+ m.append(kart(h("h2",{},"🧠 Claude planı"),h("div",{class:"hint"},"Taşındı: 'Kanalı Düzelt' sekmesinde 3 adımlı Claude akışı var (rapor → Claude → JSON yükle).",),btn("Oraya git →",()=>git("kanal"),"p s")));
+ m.append(kart(h("h2",{},"🎨 Banner ve logo"),islem("banner","Banner ve logo hazırla","Kanal görsellerini üretir.")))}
+
+function pRapor(m){m.append(...bas("📊 Raporlar","Bunlar hiçbir şeyi değiştirmez, sadece bilgi verir."));
+ m.append(kart(islem("istatistik","📈 Videoları incele","İzlenme, en iyi tür, süre ve saat."),islem("kanal_rapor","🧾 Kanal raporu","Genel durum özeti."),islem("kapak_rapor","⭐ Kapak puanları","Kapaklarına 1-10 puan verir.")));
+ if(D.istatistik)m.append(kart(h("h2",{},"Son inceleme"),h("div",{style:"white-space:pre-wrap"},D.istatistik)));
+ const tr=(D.anahtarlar||{}).trend||[];if(tr.length)m.append(kart(h("h2",{},"Trend aramalar"),tr.map(x=>h("span",{class:"chip"},typeof x==="string"?x:JSON.stringify(x)))))}
+
+function pAyar(m){m.append(...bas("⚙️ Ayarlar","Bir kez yapılır. Çoğu zaman buraya dönmen gerekmez."));
+ const k=D.kontrol||{},a=D.ayar||{};
+ const kay=(key,val)=>api("/api/ayar",{[key]:val}).then(()=>toast("Kaydedildi")).catch(e=>toast(e.message,1));
+ const g=h("input",{type:"password",placeholder:"Gemini anahtarı"}),fs=h("input",{type:"password",placeholder:"Freesound anahtarı"}),tg=h("input",{type:"password",placeholder:"Telegram bot anahtarı"});
+ m.append(kart(h("h2",{},"🔗 Bağlantılar"),
+  h("div",{class:"act"},h("div",{},h("b",{},"YouTube (Google) "),h("span",{class:"chip "+(k.google?"g":"")},k.google?"bağlı":"bağlı değil")),btn("Bağlan / Yenile",()=>calis("google_baglan"),"s")),
+  h("div",{class:"act"},h("div",{},h("b",{},"Gemini "),h("span",{class:"chip "+(k.gemini?"g":"")},k.gemini?"var":"yok"),h("div",{},g)),btn("Kaydet ve dene",()=>api("/api/gemini_test",{anahtar:g.value}).then(()=>toast("✅ Gemini çalışıyor")).catch(e=>toast(e.message,1)),"s")),
+  h("div",{class:"act"},h("div",{},h("b",{},"Freesound "),h("span",{class:"chip "+(k.freesound?"g":"")},k.freesound?"var":"yok"),h("div",{},fs)),btn("Kaydet",()=>api("/api/anahtar",{freesound:fs.value}).then(()=>toast("Kaydedildi")),"s")),
+  h("div",{class:"act"},h("div",{},h("b",{},"Telegram "),h("span",{class:"chip "+(k.telegram?"g":"")},k.telegram?"bağlı":"yok"),h("div",{},tg)),h("div",{},btn("Bağla",()=>api("/api/telegram",{token:tg.value}).then(r=>toast(r.mesaj||"Tamam")).catch(e=>toast(e.message,1)),"s"),btn("Test",()=>api("/api/telegram",{islem:"test"}).then(r=>toast(r.mesaj)).catch(e=>toast(e.message,1)),"s")))));
+ const sel=(key,opts)=>h("select",{on:{change:e=>kay(key,e.target.value)}},...opts.map(o=>h("option",{value:o[0],selected:String(a[key])===o[0]?"":null},o[1])));
+ m.append(kart(h("h2",{},"🤖 Otomatik mod"),
+  h("div",{class:"act"},h("div",{},h("label",{},h("input",{type:"checkbox",checked:a.otomatik?"":null,on:{change:e=>kay("otomatik",e.target.checked)}})," Her gün otomatik çalış"),h("div",{class:"hint"},"Panel açıkken, seçtiğin saatte günlük işi başlatır.")),h("input",{type:"time",value:a.otomatik_saat||"09:00",on:{change:e=>kay("otomatik_saat",e.target.value)},style:"width:110px"})),
+  h("div",{class:"act"},h("div",{},"Video süresi: ",sel("sure",[["otomatik","Otomatik"],...["15","30","60","120","180","480","600"].map(x=>[x,x+" dk"])]))),
+  h("div",{class:"act"},h("div",{},"Yayın günleri: ",sel("gunler",[["her_gun","Her gün"],["hafta_ici","Hafta içi"],["sali_cuma","Salı ve Cuma"]]))),
+  h("div",{class:"act"},h("div",{},h("label",{},h("input",{type:"checkbox",checked:a.oto_gorsel_gpu?"":null,on:{change:e=>kay("oto_gorsel_gpu",e.target.checked)}})," Görseli otomatik bilgisayarım çizsin (GPU)")))));
+ const dk=h("div",{class:"hint"},"Yükleniyor…");api("/api/defter").then(r=>{dk.textContent=`Kapağı hazır: ${r.kapak_hazir} · YouTube'a yüklenen: ${r.yuklenen} · Promptu yazılan: ${r.prompt} · SEO/başlığı düzeltilen: ${r.seo}`}).catch(()=>{dk.textContent="Okunamadı"});
+ m.append(kart(h("h2",{},"📒 Yapılanlar defteri"),dk,h("div",{class:"hint"},"Program yaptığı işleri not eder: hazır kapağı, yüklenmiş kapağı, düzeltilmiş videoyu tekrar yapmaz; sadece yeni ya da değişmiş olanlara bakar. İstisna için işlem düğmelerinin yanındaki '🔁 Zorla yeniden yap' kutusunu işaretle.")));
+ const gr=h("input",{type:"text",placeholder:"kullanici/depo-adi",value:a.github_repo||""}),gd=h("input",{type:"text",placeholder:"main",value:a.github_dal||"main",style:"max-width:120px"});
+ m.append(kart(h("h2",{},"🔄 Güncelleme (GitHub)"),h("div",{class:"hint"},`Şu anki sürüm: ${D.surum||"?"}. Yeni sürümü GitHub'a yükleyince 🔄 Güncelle düğmesi onu indirip kurar; verilerin (ayarlar, kapaklar, PIN) korunur, eski kod yedeklenir.`),
+  h("div",{class:"act"},h("div",{},"GitHub deposu: ",gr)),h("div",{class:"act"},h("div",{},"Dal: ",gd)),
+  btn("💾 Kaydet",()=>api("/api/ayar",{github_repo:gr.value.trim(),github_dal:(gd.value.trim()||"main")}).then(()=>toast("Kaydedildi")).catch(e=>toast(e.message,1)),"s"),btn("🔄 Şimdi güncelle",guncelle,"p")));
+ m.append(kart(h("h2",{},"📁 Klasörler"),btn("Proje klasörü",()=>api("/api/ac",{ne:"claude_klasor"}),"s"),btn("Kapaklar",()=>api("/api/ac",{ne:"kapaklar"}),"s"),btn("Kapak girdi",()=>api("/api/ac",{ne:"kapak_girdi"}),"s"),
+  D.telefon?h("div",{class:"hint",style:"margin-top:8px"},`📱 Telefondan aç: ${D.telefon.adres}  ·  PIN: ${D.telefon.pin}`):null,
+  h("div",{class:"hint"},"Eski arayüze dönmek istersen: ",h("a",{href:"/eski",style:"color:var(--a)"},"eski görünüm"))))}
+
+/* ---------- canli durum ---------- */
+async function tick(){try{D=await api("/api/durum")}catch(e){$("s1").textContent="⚠️ Bağlantı yok: "+e.message;return}
+ {asamaCiz();kutulariCiz();asamaSatirlari();const c=!!(D.is&&D.is.ad);if(window._c&&!c&&V){videolariYukle(true).then(()=>listeYenile())}window._c=c}
+ const i=D.is||{},p=D.ilerleme||{},run=!!i.ad;
+ $("s1").textContent=run?`⏳ ${i.ad} · ${i.sn} sn`+(i.sira?` · sırada ${i.sira}`:""):"✅ Boşta — bir iş seç";
+ $("s2").textContent=run?(i.adim||""):(((D.log||[]).slice(-1)[0]||{}).m||"");
+ $("bi").style.width=run&&p.toplam?Math.round(100*(p.biten||0)/p.toplam)+"%":"0";
+ stopBtn.disabled=!(run||i.sira);
+ const L=$("log");if(L.classList.contains("on")){L.innerHTML="";(D.log||[]).forEach(x=>L.append(h("div",{},x.t+"  "+x.m)));L.append(h("button",{class:"btn s",on:{click:()=>{kopyala((D.log||[]).map(x=>x.t+" "+x.m).join("\n"));toast("Kopyalandı")}}},"Kaydı kopyala"));L.scrollTop=L.scrollHeight}
+ if(prevAd&&!run){if(V)videolariYukle(true).then(()=>{if(TAB==="kapak"||TAB==="kanal"||TAB==="ana")listeYenile()});if(TAB==="rapor")ciz()}
+ prevAd=run?i.ad:null;
+ anaDurumCiz()}
+navCiz();ciz();tick().then(()=>ciz());setInterval(tick,2500);
+</script></body></html>

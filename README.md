@@ -1,25 +1,32 @@
-# Enchanted Loops — Android Müzik & YouTube Hazırlayıcı
+# ✨ Enchanted Studio
 
-YouTube'daki **Enchanted Loops** kanalı için tek dokunuşla sakin loop müziği (`muzik.mp3`, 256 kbps) ve YouTube meta verisi (`youtube.txt`) hazırlayan Android uygulaması.
+Enchanted Loops kanalı için tek yerden yönetim programı (Windows + Python) ve telefon uygulaması.
 
-## APK Nasıl Üretilir? (En Kolay 2 Yol)
+## Nasıl çalışır?
+- **Bilgisayar:** `BASLAT.bat` programı açar. Videoyu, kapağı, SEO'yu bilgisayar yapar.
+- **Telefon (APK):** Bilgisayardaki paneli uzaktan açar. Ağır iş telefonda değil, bilgisayarda çalışır.
+- **Güncelleme:** Yeni sürümü bu depoya yüklersin → telefondaki (ya da panelin üstündeki) **🔄 Güncelle** düğmesi bilgisayardaki programa son sürümü indirtir.
 
-### Yol 1: Bilgisayar Kurulumu Olmadan GitHub Actions ile (Önerilen)
-1. Ücretsiz bir GitHub hesabı açıp yeni bir repo oluşturun (ör. `enchanted-loops-apk`).
-2. Bu klasördeki tüm dosyaları (`.github` klasörü dahil) repoya yükleyin.
-3. GitHub'da **Actions** sekmesine tıklayın → **"APK Üret (Enchanted Loops)"** → **"Run workflow"** düğmesine basın.
-4. 2–3 dakika içinde işlem biter; sayfanın altındaki **Artifacts → EnchantedLoops-debug-apk** bağlantısından `app-debug.apk` dosyasını indirip telefonunuza kurun.
+## İlk kurulum (bir kez)
+1. GitHub'da bu depoyu **herkese açık (Public)** yap. (Gizli bilgi içermez: anahtarlar, PIN ve kişisel dosyalar `.gitignore` ile dışarıda kalır.)
+2. Panel → **Ayarlar → 🔄 Güncelleme** → GitHub deposu: `kullanici/depo-adi` → Kaydet.
+3. GitHub → **Actions** sekmesi → "APK" işi bitince (5-10 dk) **Releases → apk-son → Enchanted-Studio.apk** dosyasını telefona indirip kur.
+4. Uygulamayı aç → bilgisayardaki siyah pencerede yazan **Telefon adresi** ve **PIN**'i yaz.
 
-### Yol 2: Android Studio veya Komut Satırı ile
-1. **Android Studio**'yu açın → **Open** ile bu klasörü seçin.
-2. Gradle senkronizasyonu bitince menüden **Build → Build Bundle(s) / APK(s) → Build APK(s)** seçin.
-3. Komut satırı (Gradle 8.9 + JDK 17 + Android SDK kuruluysa):
-   ```bash
-   gradle assembleDebug
-   ```
-4. Çıktı APK: `app/build/outputs/apk/debug/app-debug.apk`
+## Her güncellemede
+1. Yeni dosyaları depo klasörüne kopyala.
+2. VS Code → Kaynak Denetimi → **Commit** → **Sync Changes**.
+3. Telefonda uygulamayı aç → **🔄 Güncelle**.
 
-## Çıktılar Nereye Kaydedilir?
-Telefonun **İndirilenler / EnchantedLoops** (`Downloads/EnchantedLoops/`) klasörüne:
-- `muzik.mp3` (256 kbps, parça başı -18 LUFS normalizasyonlu, 3 sn geçişli, son 6 sn fade-out)
-- `youtube.txt` (Başlık, zaman damgalı parça listesi, CC BY 4.0 atıfları, hashtag ve etiketler)
+`VERSION` dosyasındaki numara büyüdükçe program "yeni sürüm var" der.
+
+
+## Kilit (islenmis videolar) ve komutlar
+
+- `islenmis_videolar.json`: **islenmis tum videolar KILITLIDIR**. Ilk calistirmada kanaldaki mevcut tum videolar kilitlenir; program yalnizca yeni (islenmemis) videoyu optimize eder. Kilitli videonun baslik/aciklama/etiketi degistirilmez (dil ekleme ayri bir ozelliktir ve metne dokunmaz).
+- Yedek sablonla (Gemini'siz) yazilan ya da yazdiktan sonra dogrulanamayan video kilitlenmez: `inceleme_bekliyor` olur ve sonraki calistirmada Gemini ile yeniden denenir.
+- Kilidi acmak (yalnizca bu bayrak): `py -3 makine.py --yeniden-optimize <video_id> [<video_id> ...]`
+- Her yazmadan once eski deger `yedek/yazma_<oturum>_<video_id>.json` dosyasina kaydedilir. Geri almak icin:
+  `py -3 makine.py --geri-al` (son yazma oturumu) ya da `py -3 makine.py --geri-al <video_id>` (tek video)
+- Dogrulamayi 3 denemede gecemeyen metin YAZILMAZ; rapor: `cikti/seo_dogrulama_raporu.json`
+- Testler: `py -3 -B -m unittest test_seo_dogrula test_makine_kurallar -v`
