@@ -1,40 +1,62 @@
-name: APK Üret (Enchanted Loops)
+name: APK
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [main]
+    paths-ignore:
+      - "**.py"
+      - "**.html"
+      - "**.md"
+      - "VERSION"
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
-  build-apk:
+  build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Kodu indir
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Java 17 kur
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: "17"
 
-      - name: Android SDK kur
-        uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
         with:
-          packages: platform-tools
+          gradle-version: "8.7"
 
-      - name: Gradle 8.9 kur
-        uses: gradle/actions/setup-gradle@v4
+      - name: Android projesinin yerini bul
+        id: yer
+        run: |
+          if [ -f android/settings.gradle.kts ] || [ -f android/settings.gradle ]; then
+            echo "dir=android" >> "$GITHUB_OUTPUT"
+          else
+            echo "dir=." >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: APK derle
+        run: gradle -p "${{ steps.yer.outputs.dir }}" assembleDebug --no-daemon --stacktrace
+
+      - name: APK dosyasini hazirla
+        run: |
+          F=$(find "${{ steps.yer.outputs.dir }}" -path "*build/outputs/apk/debug/*.apk" | head -1)
+          test -n "$F" || { echo "APK bulunamadi"; exit 1; }
+          cp "$F" Enchanted-Studio.apk
+
+      - uses: actions/upload-artifact@v4
         with:
-          gradle-version: '8.9'
+          name: Enchanted-Studio-APK
+          path: Enchanted-Studio.apk
 
-      - name: Debug APK Derle
-        run: gradle assembleDebug --no-daemon --stacktrace
-
-      - name: APK Dosyasını Yükle
-        uses: actions/upload-artifact@v4
+      - name: Release olarak yayinla
+        uses: softprops/action-gh-release@v2
         with:
-          name: EnchantedLoops-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
-          retention-days: 30
+          tag_name: apk-son
+          name: Enchanted Studio APK (son)
+          body: "Telefona indirip kur."
+          files: Enchanted-Studio.apk
