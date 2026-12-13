@@ -327,6 +327,7 @@ function pIs(m,aile){
  m.append(...bas(c.ikon+" "+c.ad,c.ne));
  if(c.sec===true)m.append(h("div",{class:"card"},h("h2",{},"🎯 Önce videoları seç"),secimListesi(aile==="kapak")));
  if(c.sec==="opt")m.append(h("details",{class:"card"},h("summary",{},"🎯 İstersen video seç (boş bırakırsan en iyi 5 video)"),secimListesi(false)));
+ if(c.sec)videolariYukle().then(()=>{if(TAB==="j-"+aile)listeYenile()});   // video listesi bu sayfada da yuklensin
  const O=()=>(c.sec===true||(c.sec==="opt"&&K.ids.length))?{kapsam:1}:{};
  const AN=()=>calis(c.tek?c.kod:c.analiz,O()),UY=()=>calis(c.uygula,{onay:c.oUyg}),GE=()=>calis(c.geri,{onay:c.oGeri});
  const S=(no,et,alt,fn)=>h("button",{class:"stp",on:{click:fn}},h("i",{},no),h("b",{},et),h("small",{},alt));
