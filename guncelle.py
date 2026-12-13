@@ -17,7 +17,7 @@ KOK = Path(__file__).resolve().parent
 KOD_UZANTI = {".py", ".html", ".bat", ".txt"}
 ATLA_DIZIN = {".git", ".github", "android", "__pycache__", "yedek_kod"}
 KORUNAN = {"state.json", "token.json", "telegram.json", "panel_pin.txt", "gunluk.txt", "ana_prompt.json", "kanal_raporu.json", "fikir.json", "hata.txt",
-            "islenmis_videolar.json", "token_analitik.json", "client_secret.json"}
+            "islenmis_videolar.json", "token_analitik.json", "client_secret.json", "github_token.txt", "token_yorum.json", "bekleyen_isler.json", "asamalar.json", "muzik_kutuphanesi.json"}
 
 
 class GuncelleHata(Exception):
@@ -44,24 +44,80 @@ def _denetle(repo, dal):
     return repo, dal
 
 
-def _al(url, sn=60):
-    istek = urllib.request.Request(url, headers={"User-Agent": "EnchantedStudio-Updater"})
+def _token():
+    """Ozel (private) depo icin okuma anahtari (yalniz bu bilgisayarda: github_token.txt)."""
+    try:
+        return (KOK / "github_token.txt").read_text(encoding="utf-8").strip()
+    except Exception:
+        return ""
+
+
+def _al(url, sn=60, token="", raw=False):
+    bas = {"User-Agent": "EnchantedStudio-Updater"}
+    if token:
+        bas["Authorization"] = "Bearer " + token
+        bas["Accept"] = "application/vnd.github.raw" if raw else "application/vnd.github+json"
+    istek = urllib.request.Request(url, headers=bas)
     with urllib.request.urlopen(istek, timeout=sn) as r:
         return r.read()
 
 
+def _surum_url(repo, dal, token):
+    return f"https://api.github.com/repos/{repo}/contents/VERSION?ref={dal}" if token else f"https://raw.githubusercontent.com/{repo}/{dal}/VERSION"
+
+
+def _zip_url(repo, dal, token):
+    return f"https://api.github.com/repos/{repo}/zipball/{dal}" if token else f"https://github.com/{repo}/archive/refs/heads/{dal}.zip"
+
+
+def _zip_surum(repo, dal, token=""):
+    """Depoyu zip olarak indirip VERSION'u okur (dosyalar alt klasordeyse de calisir). Donus: (surum, kok_yolu)."""
+    veri = _al(_zip_url(repo, dal, token), 90, token)
+    with zipfile.ZipFile(io.BytesIO(veri)) as z:
+        pan = sorted([n for n in z.namelist() if n.endswith("panel.py")], key=lambda n: n.count("/"))
+        if not pan:
+            raise GuncelleHata(f"'{repo}' deposu bulundu ama içinde panel.py yok: programın dosyaları depoya YÜKLENMEMİŞ. GitHub → Add file → Upload files ile programın dosyalarını yükle.")
+        kok = pan[0][:-len("panel.py")]
+        try:
+            return z.read(kok + "VERSION").decode("utf-8").strip() or "0", kok
+        except KeyError:
+            return "0", kok
+
+
 def kontrol(repo, dal="main"):
     repo, dal = _denetle(repo, dal)
+    token = _token()
     try:
-        uzak = _al(f"https://raw.githubusercontent.com/{repo}/{dal}/VERSION", 15).decode("utf-8").strip()
+        uzak = _al(_surum_url(repo, dal, token), 15, token, raw=True).decode("utf-8").strip()
     except urllib.error.HTTPError as e:
-        if e.code == 404:
-            raise GuncelleHata(f"GitHub'da '{repo}' deposunun '{dal}' dalında VERSION dosyası bulunamadı. Kontrol et: (1) depo adı doğru mu (kullanici/depo-adi)? (2) depo PUBLIC mu? "
-                               "(3) programın dosyaları (panel.py, makine.py, VERSION...) depoya YÜKLENDİ mi? (4) ana dalın adı '" + dal + "' mi?")
-        raise GuncelleHata(f"GitHub cevap vermedi (HTTP {e.code}). Biraz sonra tekrar dene.")
+        if e.code in (401, 403) and token:
+            raise GuncelleHata("GitHub erişim anahtarı kabul edilmedi (süresi dolmuş ya da yetkisiz). Yenisini oluştur: Contents = Read-only, Repository access = sadece bu depo; sonra Ayarlar'a yapıştır.")
+        if e.code not in (404,):
+            raise GuncelleHata(f"GitHub cevap vermedi (HTTP {e.code}). Biraz sonra tekrar dene.")
+        # VERSION dogrudan bulunamadi: depo zip'ini deneyip sebebi bul (alt klasor / yanlis dal / ozel depo)
+        for d in dict.fromkeys([dal, "main", "master"]):
+            try:
+                uzak, kok = _zip_surum(repo, d, token)
+            except urllib.error.HTTPError as e2:
+                if e2.code in (401, 403) and token:
+                    raise GuncelleHata("GitHub erişim anahtarı bu depoya yetkili değil: anahtarı oluştururken 'Only select repositories' altında bu depoyu seçip Contents = Read-only ver.")
+                if e2.code == 404:
+                    continue
+                raise GuncelleHata(f"GitHub cevap vermedi (HTTP {e2.code}). Biraz sonra tekrar dene.")
+            except GuncelleHata:
+                raise
+            except Exception as e2:
+                raise GuncelleHata("GitHub'a ulaşılamadı (internet?): " + str(e2)[:100])
+            if d != dal:
+                raise GuncelleHata(f"Depo bulundu ama ana dalın adı '{d}' (sen '{dal}' yazmışsın). Ayarlar → Güncelleme → Dal kısmına '{d}' yaz, kaydet.")
+            return {"yerel": surum(), "uzak": uzak, "yeni": _anahtar(uzak) > _anahtar(surum()), "eski": _anahtar(uzak) < _anahtar(surum()), "not": ("dosyalar depoda '" + kok.rstrip("/") + "' klasörünün içinde") if kok else ""}
+        if token:
+            raise GuncelleHata(f"'{repo}' deposu bu anahtarla bulunamadı (404). Kontrol et: depo adı doğru mu (büyük-küçük harf dahil)? Anahtarın 'Only select repositories' kısmında bu depo seçili mi?")
+        raise GuncelleHata(f"'{repo}' deposu açık erişimle bulunamadı (404). Depo ÖZEL (private) ise sorun yok: Ayarlar → Güncelleme → 'GitHub erişim anahtarı' kutusuna okuma anahtarı yapıştır (nasıl alınır orada yazıyor). "
+                           "Depo adı yanlış olabilir (büyük-küçük harf dahil) ya da depo boş olabilir.")
     except Exception as e:
         raise GuncelleHata("GitHub'a ulaşılamadı (internet?): " + str(e)[:100])
-    return {"yerel": surum(), "uzak": uzak, "yeni": _anahtar(uzak) > _anahtar(surum())}
+    return {"yerel": surum(), "uzak": uzak, "yeni": _anahtar(uzak) > _anahtar(surum()), "eski": _anahtar(uzak) < _anahtar(surum())}
 
 
 def _soyle_derle(klasor):
@@ -74,14 +130,16 @@ def _soyle_derle(klasor):
             raise GuncelleHata(f"İndirilen sürümde hata var ({f.name}, satır {e.lineno}). Güncelleme YAPILMADI, bir şey bozulmadı.")
 
 
-def uygula(repo, dal="main", zip_yolu=None):
-    """Son kodu indirir ve yerine koyar. Donus: {'mesaj', 'yeniden'}. Hata olursa eski kod aynen kalir."""
+def uygula(repo, dal="main", zip_yolu=None, zorla=False):
+    """Son kodu indirir ve yerine koyar. Donus: {'mesaj', 'yeniden'}. Hata olursa eski kod aynen kalir.
+    KORUMA: GitHub'daki surum yerel surumden ESKIYSE indirmez (yeni dosyalarin uzerine eskisini yazmasin); zorla=True ile asilir."""
     if zip_yolu:
         veri = Path(zip_yolu).read_bytes()
     else:
         repo, dal = _denetle(repo, dal)
         try:
-            veri = _al(f"https://github.com/{repo}/archive/refs/heads/{dal}.zip", 90)
+            tk = _token()
+            veri = _al(_zip_url(repo, dal, tk), 90, tk)
         except Exception as e:
             raise GuncelleHata("İndirilemedi (internet ya da depo adı?): " + str(e)[:100])
     gecici = Path(tempfile.mkdtemp(prefix="enchanted_guncelle_"))
@@ -101,6 +159,9 @@ def uygula(repo, dal="main", zip_yolu=None):
         _soyle_derle(yeni)
         eski_s = surum()
         yeni_s = (yeni / "VERSION").read_text(encoding="utf-8").strip() if (yeni / "VERSION").exists() else "?"
+        if not zorla and yeni_s != "?" and _anahtar(yeni_s) < _anahtar(eski_s):
+            raise GuncelleHata(f"GitHub'daki sürüm ({yeni_s}) senin sürümünden ({eski_s}) daha ESKİ: indirmedim, hiçbir dosyan değişmedi. "
+                               "Çözüm: yeni dosyalarını önce GitHub'a yükle (depoda Add file → Upload files).")
         # yedek
         yedek = KOK / "yedek_kod" / f"{eski_s}_{time.strftime('%Y%m%d_%H%M%S')}"
         yedek.mkdir(parents=True, exist_ok=True)

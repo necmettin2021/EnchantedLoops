@@ -1961,6 +1961,7 @@ def durum(yerel):
         "paket": CACHE.get("paket"),
         "ozet": CACHE.get("ozet"),
         "asamalar": ASAMA,
+        "github_token": (ROOT / "github_token.txt").exists(),
         "kota_limit": _kota_durum(),
         "liste_sil": [{"id": l["id"], "baslik": l["baslik"]} for l in ((CACHE.get("liste_plan") or {}).get("listeler") or []) if l["liste_sil"]],
         "vitrin": {"ozet": CACHE.get("vitrin_ozet"), "kuyruk": (mk.load_state().get("vitrin_kuyruk") or None)},
@@ -2303,6 +2304,19 @@ class H(BaseHTTPRequestHandler):
                 BEKLEYEN[:] = [b for b in BEKLEYEN if b["n"] != int(body.get("n") or -1)] if body.get("n") else []
                 _bekleyen_yaz()
                 return self._json({"ok": True})
+            if p.path == "/api/github_token":
+                tf = ROOT / "github_token.txt"
+                t = (body.get("token") or "").strip()
+                if t:
+                    if not re.fullmatch(r"[A-Za-z0-9_\-]{20,255}", t):
+                        raise mk.Hata("Anahtar geçersiz görünüyor: sadece harf, rakam ve _ - olmalı (boşluk/satır yok). Tekrar kopyala.")
+                    tf.write_text(t, encoding="utf-8")
+                else:
+                    try:
+                        tf.unlink()
+                    except OSError:
+                        pass
+                return self._json({"ok": True, "var": tf.exists()})
             if p.path == "/api/izin":
                 if body.get("aile") in ("vitrin", "liste", "marka"):
                     CACHE[body["aile"] + "_izin"] = [str(x) for x in (body.get("ids") or [])][:20]

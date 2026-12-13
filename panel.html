@@ -126,6 +126,7 @@ async function calis(ad,o={}){try{
  await api("/api/is",{ad,kapsam:k,zorla:ZORLA||undefined});if(ZORLA){ZORLA=false;document.querySelectorAll(".zk").forEach(c=>c.checked=false)}toast("▶ Sıraya alındı"+(k?" ("+k.ids.length+" video"+")":""));tick()}catch(e){toast("⚠️ "+e.message,1)}}
 const stopBtn=$("stop");stopBtn.onclick=()=>api("/api/durdur",{}).then(()=>toast("⏹ Durduruluyor…")).catch(e=>toast(e.message,1));
 async function guncelle(){try{const k=await api("/api/guncelle_kontrol");
+ if(k.eski){alert(`GitHub'daki sürüm (${k.uzak}) senin sürümünden (${k.yerel}) daha ESKİ.\nYeni dosyalarını bozmamak için güncelleme YAPILMADI.\n\nÇözüm: yeni dosyalarını önce GitHub'a yükle (depoda Add file → Upload files).`);return}
  if(!k.yeni&&!confirm(`Zaten güncel görünüyor (sürüm ${k.yerel}). Yine de indirilsin mi?`))return;
  if(k.yeni&&!confirm(`Yeni sürüm var: ${k.uzak} (sende: ${k.yerel}).\nGüncellensin mi? Program kendini yeniden başlatır.`))return;
  toast("⬇️ İndiriliyor ve denetleniyor…");const r=await api("/api/guncelle",{});toast(r.mesaj);setTimeout(()=>location.reload(),9000)}catch(e){toast("⚠️ "+e.message,1)}}
@@ -560,7 +561,10 @@ function pAyar(m){m.append(...bas("⚙️ Ayarlar","Bir kez yapılır. Çoğu za
  const gr=h("input",{type:"text",placeholder:"kullanici/depo-adi",value:a.github_repo||""}),gd=h("input",{type:"text",placeholder:"main",value:a.github_dal||"main",style:"max-width:120px"});
  m.append(kart(h("h2",{},"🔄 Güncelleme (GitHub)"),h("div",{class:"hint"},`Şu anki sürüm: ${D.surum||"?"}. Yeni sürümü GitHub'a yükleyince 🔄 Güncelle düğmesi onu indirip kurar; verilerin (ayarlar, kapaklar, PIN) korunur, eski kod yedeklenir.`),
   h("div",{class:"act"},h("div",{},"GitHub deposu: ",gr)),h("div",{class:"act"},h("div",{},"Dal: ",gd)),
-  btn("💾 Kaydet",()=>api("/api/ayar",{github_repo:gr.value.trim(),github_dal:(gd.value.trim()||"main")}).then(()=>toast("Kaydedildi")).catch(e=>toast(e.message,1)),"s"),btn("🔄 Şimdi güncelle",guncelle,"p")));
+  btn("💾 Kaydet",()=>api("/api/ayar",{github_repo:gr.value.trim(),github_dal:(gd.value.trim()||"main")}).then(()=>toast("Kaydedildi")).catch(e=>toast(e.message,1)),"s"),btn("🔄 Şimdi güncelle",guncelle,"p"),
+  h("h3",{style:"margin-top:14px"},"🔒 Depo ÖZEL (private) ise: okuma anahtarı"),
+  h("div",{class:"hint"},"Deponu kimse görmesin istiyorsan Private bırak, programa SADECE OKUMA izni olan bir anahtar ver. Nasıl: GitHub → sağ üst profil → Settings → en altta Developer settings → Personal access tokens → Fine-grained tokens → Generate new token. Repository access: 'Only select repositories' → EnchantedLoops. Permissions → Repository permissions → Contents: Read-only. Generate token → çıkan yazıyı kopyala, aşağı yapıştır. (Anahtar sadece bu bilgisayarda saklanır, GitHub'a gitmez.)"),
+  (()=>{const ti=h("input",{type:"password",placeholder:D.github_token?"✅ anahtar kayıtlı (değiştirmek için yeni yapıştır)":"github_pat_... yapıştır",style:"width:100%"});return h("div",{},ti,btn("💾 Anahtarı kaydet",()=>api("/api/github_token",{token:ti.value}).then(()=>{ti.value="";toast("Anahtar kaydedildi");tick()}).catch(e=>toast(e.message,1)),"s"),btn("🗑️ Anahtarı sil",()=>api("/api/github_token",{token:""}).then(()=>{toast("Silindi");tick()}),"d s"))})()));
  m.append(kart(h("h2",{},"📁 Klasörler"),btn("Proje klasörü",()=>api("/api/ac",{ne:"claude_klasor"}),"s"),btn("Kapaklar",()=>api("/api/ac",{ne:"kapaklar"}),"s"),btn("Kapak girdi",()=>api("/api/ac",{ne:"kapak_girdi"}),"s"),
   D.telefon?h("div",{class:"hint",style:"margin-top:8px"},`📱 Telefondan aç: ${D.telefon.adres}  ·  PIN: ${D.telefon.pin}`):null,
   h("div",{class:"hint"},"Eski arayüze dönmek istersen: ",h("a",{href:"/eski",style:"color:var(--a)"},"eski görünüm"))))}

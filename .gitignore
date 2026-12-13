@@ -1,0 +1,36 @@
+# Kisisel / gizli dosyalar: ASLA GitHub'a gitmesin
+client_secret*.json
+*.apps.googleusercontent.com.json
+token.json
+telegram.json
+panel_pin.txt
+state.json
+ana_prompt.json
+kanal_raporu.json
+claude_plani*.json
+fikir.json
+gunluk.txt
+hata.txt
+# Uretilen buyuk dosyalar
+kapaklar/
+kapak_girdi/
+cikti/
+gorseller/
+klipler/
+muzik/
+yedek/
+yedek_kod/
+*.mp4
+*.mp3
+*.wav
+*.png
+!android/app/src/main/res/**/*.png
+__pycache__/
+*.pyc
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+github_token.txt
+token_yorum.json
+token_analitik.json
