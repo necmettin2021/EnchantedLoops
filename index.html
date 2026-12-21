@@ -669,10 +669,7 @@ function googleSignIn() {
     return;
   }
   localStorage.setItem("el_oauth_client_id", clientId);
-  if (!window.google || !google.accounts || !google.accounts.oauth2) {
-    showToast("Google giriş servisi yükleniyor, 2 saniye sonra tekrar basın.");
-    return;
-  }
+  if (!window.google || !google.accounts || !google.accounts.oauth2) { const s=document.createElement("script"); s.src="https://accounts.google.com/gsi/client"; s.onload=()=>googleSignIn(); document.head.appendChild(s); showToast("Google girişi açılıyor..."); return; }
   const client = google.accounts.oauth2.initTokenClient({
     client_id: clientId,
     scope: "https://www.googleapis.com/auth/youtube",
