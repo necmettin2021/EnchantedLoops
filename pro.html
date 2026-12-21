@@ -56,7 +56,11 @@
 <body>
 <header>
   <h1>⚡ Enchanted Loops <span class="badge">PRO STÜDYO</span></h1>
-  <div style="display:flex;gap:12px;align-items:center;">
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+  <button id="btnAcc1" class="b-primary" onclick="switchProfile('1')" style="padding:7px 11px;font-size:12px;">📺 Kanal 1 (Enchanted)</button>
+  <button id="btnAcc2" onclick="switchProfile('2')" style="padding:7px 11px;font-size:12px;">🌿 Kanal 2 (Leyla)</button>
+</div>
     <a class="back" href="./index.html">← Klasik Görünüm</a>
     <button class="b-warn" onclick="undoLastAction()">↩️ Son İşlemi Geri Al</button>
   </div>
@@ -561,6 +565,77 @@ async function undoLastAction() {
     alert("Son işlem başarıyla geri alındı!");
   } catch (e) { log("Geri alma HATASI: " + e.message); alert(e.message); }
 }
+</script>
+
+<script>
+const PROFILE_KEY = "el_active_profile";
+
+function getProfileData(id) {
+  try { return JSON.parse(localStorage.getItem("el_profile_" + id) || "{}"); } catch { return {}; }
+}
+
+function saveCurrentProfile() {
+  const id = localStorage.getItem(PROFILE_KEY) || "1";
+  const data = {
+    geminiKey: document.getElementById("geminiKey").value.trim(),
+    geminiModel: document.getElementById("geminiModel").value.trim() || "gemini-3.5-flash-lite",
+    ytToken: document.getElementById("ytToken").value.trim(),
+    targetLang: document.getElementById("targetLang").value
+  };
+  localStorage.setItem("el_profile_" + id, JSON.stringify(data));
+  // Eski anahtarlarla da uyumlu tut
+  localStorage.setItem("el_gemini_key", data.geminiKey);
+  localStorage.setItem("el_gemini_model", data.geminiModel);
+  localStorage.setItem("el_yt_token", data.ytToken);
+}
+
+function switchProfile(id, autoLoad = true) {
+  // Onceki profili kaybetmemek icin kaydet
+  if (localStorage.getItem(PROFILE_KEY)) {
+    const prev = localStorage.getItem(PROFILE_KEY);
+    if (prev !== id) {
+      localStorage.setItem("el_profile_" + prev, JSON.stringify({
+        geminiKey: document.getElementById("geminiKey").value.trim(),
+        geminiModel: document.getElementById("geminiModel").value.trim() || "gemini-3.5-flash-lite",
+        ytToken: document.getElementById("ytToken").value.trim(),
+        targetLang: document.getElementById("targetLang").value
+      }));
+    }
+  }
+
+  localStorage.setItem(PROFILE_KEY, id);
+  const p = getProfileData(id);
+
+  document.getElementById("geminiKey").value = p.geminiKey || localStorage.getItem("el_gemini_key") || "";
+  document.getElementById("geminiModel").value = p.geminiModel || "gemini-3.5-flash-lite";
+  document.getElementById("ytToken").value = p.ytToken || "";
+  document.getElementById("targetLang").value = p.targetLang || (id === "2" ? "Turkish" : "US English");
+
+  const b1 = document.getElementById("btnAcc1");
+  const b2 = document.getElementById("btnAcc2");
+  if (b1 && b2) {
+    b1.className = id === "1" ? "b-primary" : "";
+    b2.className = id === "2" ? "b-primary" : "";
+  }
+
+  log(`Profil değiştirildi: Kanal ${id} (${id === "1" ? "Enchanted Loops" : "Leyla Ergin"})`);
+  if (autoLoad && p.ytToken) {
+    loadMyChannel();
+  }
+}
+
+// saveKeys fonksiyonunu profil destekli yap
+const _origSaveKeys = window.saveKeys;
+window.saveKeys = function() {
+  saveCurrentProfile();
+  log("Mevcut profilin anahtarları kalıcı olarak kaydedildi.");
+};
+
+// Sayfa acildiginda son aktif profili yukle
+window.addEventListener("DOMContentLoaded", () => {
+  const active = localStorage.getItem(PROFILE_KEY) || "1";
+  switchProfile(active, false);
+});
 </script>
 </body>
 </html>
