@@ -195,8 +195,8 @@ async function gemini(prompt) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
   });
-  const data = await res.json();
-  return JSON.parse((data?.candidates?.[0]?.content?.parts?.[0]?.text ?? "").replace(/```json|```/g, "").trim());
+  const data = await res.json(); if (data && data.error && data.error.message) { throw new Error("API Hatasi: " + data.error.message); }
+  return (function(s){ if(!s || !String(s).trim()){ throw new Error("API bos yanit dondu. Kota, model veya API anahtari hatasi olabilir."); } try { return JSON.parse(s); } catch(e) { throw new Error("Gecersiz JSON yaniti: " + String(s).slice(0,200)); } })((data?.candidates?.[0]?.content?.parts?.[0]?.text ?? "").replace(/```json|```/g, "").trim());
 }
 
 async function uret() {

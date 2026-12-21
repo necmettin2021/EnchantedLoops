@@ -89,7 +89,7 @@ async function api(path, body){
   if(body!==undefined){o.method="POST";o.headers["Content-Type"]="application/json";o.body=JSON.stringify(body)}
   const r=await fetch(path,o);
   if(r.status===401){pinSor();throw new Error("PIN gerekli")}
-  const j=await r.json();
+  const j = await r.json(); if (j && j.error && j.error.message) { throw new Error("API Hatasi: " + j.error.message); }
   if(!r.ok)throw new Error(j.hata||"Hata");
   return j;
 }
@@ -318,7 +318,7 @@ async function klipYukle(inp){
   for(const f of fs){
     try{toast("Yükleniyor: "+f.name+" …");
       const r=await fetch("/api/klip_yukle?ad="+encodeURIComponent(f.name),{method:"POST",headers:{"X-Pin":PIN},body:f});
-      const j=await r.json();if(!r.ok)throw new Error(j.hata);toast("✅ Klip yüklendi: "+f.name)
+      const j = await r.json(); if (j && j.error && j.error.message) { throw new Error("API Hatasi: " + j.error.message); }if(!r.ok)throw new Error(j.hata);toast("✅ Klip yüklendi: "+f.name)
     }catch(e){toast(e.message);break}
   }
   inp.value="";tick();
@@ -357,7 +357,7 @@ async function yukle(inp){
   const f=inp.files[0];if(!f)return;
   try{
     const r=await fetch("/api/gorsel?ad="+encodeURIComponent(f.name),{method:"POST",headers:{"X-Pin":PIN},body:f});
-    const j=await r.json();if(!r.ok)throw new Error(j.hata);
+    const j = await r.json(); if (j && j.error && j.error.message) { throw new Error("API Hatasi: " + j.error.message); }if(!r.ok)throw new Error(j.hata);
     toast("Görsel yüklendi: "+j.dosya);tick();
   }catch(e){toast(e.message)}
   inp.value="";

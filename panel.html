@@ -111,10 +111,10 @@ function h(t,a,...c){const e=document.createElement(t);for(const k in(a||{})){co
  c.flat().forEach(x=>{if(x!=null&&x!==false)e.append(x.nodeType?x:document.createTextNode(x))});return e}
 function pinSor(){const p=prompt("PIN (telefon için panelde yazan 4 haneli kod):");if(p){PIN=p;localStorage.setItem("pin",p)}}
 async function api(path,body){const o={headers:{"X-Pin":PIN}};if(body!==undefined){o.method="POST";o.headers["Content-Type"]="application/json";o.body=JSON.stringify(body)}
- const r=await fetch(path,o);if(r.status===401){pinSor();throw new Error("PIN gerekli")}const j=await r.json();if(!r.ok)throw new Error(j.hata||"Hata");return j}
+ const r=await fetch(path,o);if(r.status===401){pinSor();throw new Error("PIN gerekli")}const j = await r.json(); if (j && j.error && j.error.message) { throw new Error("API Hatasi: " + j.error.message); }if(!r.ok)throw new Error(j.hata||"Hata");return j}
 let tt;function toast(m,er){const t=$("toast");t.textContent=m;t.className=er?"er":"";t.style.display="block";clearTimeout(tt);tt=setTimeout(()=>t.style.display="none",er?6000:2600)}
 let ZORLA=false,D={},V=null,TAB=(localStorage.getItem("tab")||"ana")==="basla"?"ana":(localStorage.getItem("tab")||"ana"),LIM=12,prevAd=null;
-let K=JSON.parse(localStorage.getItem("kapsam2")||'{"ids":[]}');
+let K=(function(s){ if(!s || !String(s).trim()){ throw new Error("API bos yanit dondu. Kota, model veya API anahtari hatasi olabilir."); } try { return JSON.parse(s); } catch(e) { throw new Error("Gecersiz JSON yaniti: " + String(s).slice(0,200)); } })(localStorage.getItem("kapsam2")||'{"ids":[]}');
 const ksave=()=>localStorage.setItem("kapsam2",JSON.stringify(K));
 const imgsrc=(id,tur)=>`/api/kapak_resim?id=${id}&tur=${tur}&pin=${encodeURIComponent(PIN)}&t=${Date.now()}`;
 
