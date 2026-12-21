@@ -52,6 +52,141 @@
   .pill-err { background:rgba(239,68,68,.18); color:#fca5a5; }
   a.back { color:#8ab4ff; text-decoration:none; font-size:13px; }
 </style>
+<style id="we-retro-theme">
+  :root {
+    --bg: #07120e;
+    --card: #0c1b2a;
+    --card2: #12293e;
+    --border: #2a4c6e;
+    --text: #f4f7fb;
+    --muted: #9ec0dc;
+    --accent: #f5c518;   /* Winning Eleven altin sarisi */
+    --accent2: #16a34a;  /* Saha yesili */
+    --ok: #22c55e;
+    --warn: #f59e0b;
+    --err: #ef4444;
+  }
+
+  body {
+    background:
+      repeating-linear-gradient(
+        0deg,
+        rgba(22, 163, 74, 0.08) 0px,
+        rgba(22, 163, 74, 0.08) 28px,
+        rgba(7, 18, 14, 0.92) 28px,
+        rgba(7, 18, 14, 0.92) 56px
+      ),
+      #07120e !important;
+    padding-bottom: 72px;
+  }
+
+  header {
+    background: linear-gradient(180deg, #0f2740 0%, #091826 100%) !important;
+    border-bottom: 2px solid #f5c518 !important;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.55);
+  }
+
+  h1 {
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    font-weight: 900;
+    text-shadow: 0 2px 0 #000;
+  }
+
+  .badge {
+    background: #f5c518 !important;
+    color: #0b1622 !important;
+    border: 0 !important;
+    font-weight: 900 !important;
+    letter-spacing: 0.6px;
+  }
+
+  .card {
+    background: linear-gradient(180deg, rgba(16,38,60,0.96) 0%, rgba(10,23,37,0.96) 100%) !important;
+    border: 1.5px solid #2e567d !important;
+    border-radius: 12px !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 6px 18px rgba(0,0,0,0.45);
+  }
+
+  .card h2 {
+    color: #f5c518 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-size: 14px !important;
+    border-bottom: 1px solid rgba(245,197,24,0.28);
+    padding-bottom: 6px;
+  }
+
+  button {
+    border-radius: 8px !important;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    font-weight: 800 !important;
+    min-height: 44px;
+  }
+
+  .b-primary {
+    background: linear-gradient(180deg, #ffd84d 0%, #d4a100 100%) !important;
+    color: #08121c !important;
+    box-shadow: 0 2px 0 #7a5c00;
+  }
+
+  .b-ok {
+    background: linear-gradient(180deg, #22c55e 0%, #15803d 100%) !important;
+    box-shadow: 0 2px 0 #0d4a24;
+  }
+
+  .b-warn {
+    background: linear-gradient(180deg, #fb923c 0%, #c2410c 100%) !important;
+    box-shadow: 0 2px 0 #6c2406;
+  }
+
+  /* Oyuncu listesi satirlari */
+  .v-item {
+    background: rgba(12, 27, 42, 0.9);
+    border-left: 4px solid #16a34a;
+    margin-bottom: 4px;
+    border-radius: 6px;
+    padding: 10px 8px !important;
+  }
+  .v-item:active {
+    background: rgba(245, 197, 24, 0.18) !important;
+    border-left-color: #f5c518;
+  }
+
+  /* Mobil uyumlu alt sekme bari (Basparmak dostu) */
+  @media (max-width: 768px) {
+    .container { padding: 10px !important; }
+    .grid { grid-template-columns: 1fr !important; }
+    .tabs {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 99;
+      background: #081523;
+      border-top: 2px solid #f5c518;
+      margin: 0 !important;
+      padding: 6px 4px;
+      display: flex;
+      flex-wrap: nowrap !important;
+      overflow-x: auto;
+      gap: 6px;
+    }
+    .tab {
+      flex: 0 0 auto;
+      padding: 10px 12px !important;
+      font-size: 12px !important;
+      white-space: nowrap;
+      text-align: center;
+    }
+    .tab.active {
+      background: #f5c518 !important;
+      color: #081523 !important;
+      font-weight: 900;
+    }
+  }
+</style>
 </head>
 <body>
 <header>
@@ -636,6 +771,28 @@ window.addEventListener("DOMContentLoaded", () => {
   const active = localStorage.getItem(PROFILE_KEY) || "1";
   switchProfile(active, false);
 });
+</script>
+<script id="we-arrows">
+  const _origRunAudit = window.runAudit;
+  window.runAudit = function() {
+    if (typeof _origRunAudit === "function") _origRunAudit();
+    const list = document.getElementById("auditList");
+    if (!list) return;
+    list.querySelectorAll("div").forEach(row => {
+      const txt = row.textContent || "";
+      if (txt.includes("Hashtag OK") && !txt.includes("↑") && !txt.includes("↓")) {
+        const badge = document.createElement("span");
+        badge.style.cssText = "font-weight:900;font-size:15px;margin-right:6px;color:#22c55e;";
+        badge.textContent = "↑";
+        row.prepend(badge);
+      } else if (txt.includes("Hashtag Eksik") && !txt.includes("↑") && !txt.includes("↓")) {
+        const badge = document.createElement("span");
+        badge.style.cssText = "font-weight:900;font-size:15px;margin-right:6px;color:#c084fc;";
+        badge.textContent = "↓";
+        row.prepend(badge);
+      }
+    });
+  };
 </script>
 </body>
 </html>
