@@ -264,7 +264,7 @@ class ChannelAnalyzer {
         channelName: String,
         entries: List<Pair<String, String>>
     ): ChannelAiSummary? {
-        val models = listOf("gemini-2.5-flash", "gemini-2.0-flash")
+        val models = listOf("gemini-3.5-flash-lite", "gemini-3.5-flash-lite")
         val videoListText = entries.mapIndexed { idx, (title, desc) ->
             val snippet = desc.replace("\n", " ").take(140)
             "${idx + 1}. $title" + if (snippet.isNotBlank()) " — $snippet" else ""

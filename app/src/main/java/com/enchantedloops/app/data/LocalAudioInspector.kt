@@ -299,7 +299,7 @@ class LocalAudioInspector(
             })
         }.toString()
 
-        val models = listOf("gemini-2.5-flash", "gemini-2.0-flash")
+        val models = listOf("gemini-3.5-flash-lite", "gemini-3.5-flash-lite")
         for (model in models) {
             val url = "https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent?key=$apiKey"
             val req = Request.Builder()

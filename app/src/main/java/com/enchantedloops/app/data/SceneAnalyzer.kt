@@ -199,7 +199,7 @@ class SceneAnalyzer(private val context: Context) {
     }
 
     private fun callGeminiForScene(apiKey: String, framesBase64: List<String>): SceneAnalysisResult? {
-        val models = listOf("gemini-2.5-flash", "gemini-2.0-flash")
+        val models = listOf("gemini-3.5-flash-lite", "gemini-3.5-flash-lite")
         val prompt = """
             Analyze these frames from a cozy relaxing loop video.
             Return strict JSON with exactly two fields:
