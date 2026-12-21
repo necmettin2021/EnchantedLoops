@@ -196,7 +196,7 @@ async function gemini(prompt) {
     body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
   });
   const data = await res.json();
-  return JSON.parse(data.candidates[0].content.parts[0].text.replace(/```json|```/g, "").trim());
+  return JSON.parse((data?.candidates?.[0]?.content?.parts?.[0]?.text ?? "").replace(/```json|```/g, "").trim());
 }
 
 async function uret() {
