@@ -167,7 +167,12 @@
         </div>
       </div>
       <div class="btn-row">
+                <div>
+          <label>Google OAuth Client ID (İsteğe Bağlı - Tek Tıkla Giriş)</label>
+          <input id="oauthClientId" placeholder="...apps.googleusercontent.com">
+        </div>
         <button class="b-gold" onclick="saveKeys()">💾 Kaydet</button>
+                <button class="b-ok" onclick="googleSignIn()">🔑 Google ile Bağlan</button>
         <button onclick="loadMyChannel()">📡 Videoları Çek</button>
         <button onclick="loadPlaylists()">📂 Listeleri Çek</button>
       </div>
@@ -655,6 +660,39 @@ function showToast(msg) {
     }
   }
 })();
+</script>
+<script id="el-oauth-helper">
+function googleSignIn() {
+  const clientId = (document.getElementById("oauthClientId")?.value || "").trim();
+  if (!clientId) {
+    showToast("Tek tıkla giriş için Google Cloud OAuth Client ID girin veya doğrudan ya29... Token yapıştırın.");
+    return;
+  }
+  localStorage.setItem("el_oauth_client_id", clientId);
+  if (!window.google || !google.accounts || !google.accounts.oauth2) {
+    showToast("Google giriş servisi yükleniyor, 2 saniye sonra tekrar basın.");
+    return;
+  }
+  const client = google.accounts.oauth2.initTokenClient({
+    client_id: clientId,
+    scope: "https://www.googleapis.com/auth/youtube",
+    callback: (resp) => {
+      if (resp.error) { showToast("Giriş hatası: " + resp.error); return; }
+      const token = resp.access_token;
+      document.getElementById("ytToken").value = token;
+      saveKeys();
+      showToast("YouTube bağlantısı kuruldu! Videolar çekiliyor...");
+      loadMyChannel();
+    }
+  });
+  client.requestAccessToken();
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  const savedCid = localStorage.getItem("el_oauth_client_id");
+  const cidInput = document.getElementById("oauthClientId");
+  if (savedCid && cidInput) cidInput.value = savedCid;
+});
 </script>
 </body>
 </html>
