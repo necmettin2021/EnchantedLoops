@@ -436,7 +436,7 @@ async function loadMyChannel() {
     state.videos = vids.items || [];
     renderVideos();
     log(`Yüklendi: ${state.channelTitle} (${state.videos.length} video).`);
-  } catch (e) { log("HATA: " + e.message); alert(e.message); }
+  } catch (e) { log("HATA: " + e.message); showToast(e.message); }
 }
 
 function renderVideos() {
@@ -484,7 +484,7 @@ async function generateSeoSelected() {
     document.getElementById("seoHashtags").value = r.hashtags || "";
     document.getElementById("seoPinnedComment").value = r.pinnedComment || "";
     log("SEO hazır (Hashtag'ler açıklamaya eklendi).");
-  } catch (e) { log("HATA: " + e.message); alert(e.message); }
+  } catch (e) { log("HATA: " + e.message); showToast(e.message); }
 }
 
 async function applySeoToYouTube() {
@@ -507,8 +507,8 @@ async function applySeoToYouTube() {
       })
     });
     log("Kanala uygulandı ve yedeklendi: " + vid);
-    alert("Başarıyla YouTube'a uygulandı!");
-  } catch (e) { log("HATA: " + e.message); alert(e.message); }
+    showToast("Başarıyla YouTube'a uygulandı!");
+  } catch (e) { log("HATA: " + e.message); showToast(e.message); }
 }
 
 async function generateChannelSettings() {
@@ -517,7 +517,7 @@ async function generateChannelSettings() {
     document.getElementById("chDesc").value = r.description || "";
     document.getElementById("chKeywords").value = r.keywords || "";
     log("Kanal ayarları üretildi.");
-  } catch (e) { log("HATA: " + e.message); alert(e.message); }
+  } catch (e) { log("HATA: " + e.message); showToast(e.message); }
 }
 
 async function applyChannelSettings() {
@@ -533,8 +533,8 @@ async function applyChannelSettings() {
       })
     });
     log("Kanal ayarları uygulandı!");
-    alert("Kanal ayarları güncellendi.");
-  } catch (e) { log("HATA: " + e.message); alert(e.message); }
+    showToast("Kanal ayarları güncellendi.");
+  } catch (e) { log("HATA: " + e.message); showToast(e.message); }
 }
 
 async function translateSelected() {
@@ -549,13 +549,13 @@ async function translateSelected() {
     document.getElementById("langOutput").value = JSON.stringify(loc, null, 2);
     await ytFetch("videos?part=localizations", { method: "PUT", body: JSON.stringify({ id: vid, localizations: { ...(item.localizations||{}), ...loc } }) });
     log("Diller eklendi: " + langs.join(", "));
-  } catch (e) { log("HATA: " + e.message); alert(e.message); }
+  } catch (e) { log("HATA: " + e.message); showToast(e.message); }
 }
 
 async function batchOptimizeAll(mode) {
   const checked = [...document.querySelectorAll(".vChk:checked")].map(c => state.videos[+c.dataset.idx]);
   const targets = checked.length ? checked : state.videos;
-  if (!targets.length) { alert("Önce videoları çekin."); return; }
+  if (!targets.length) { showToast("Önce videoları çekin."); return; }
   if (!confirm(`${targets.length} video "${mode}" modunda sırayla optimize edilsin mi?`)) return;
   for (const v of targets) {
     try {
@@ -588,7 +588,7 @@ async function optimizePlaylists() {
 }
 
 function runAudit() {
-  if (!state.videos.length) { alert("Önce videoları çekin."); return; }
+  if (!state.videos.length) { showToast("Önce videoları çekin."); return; }
   let noHash = 0, lowTags = 0;
   const rows = state.videos.map(v => {
     const hOk = (v.snippet.description || "").includes("#");
@@ -607,19 +607,54 @@ function runAudit() {
 
 async function undoLastAction() {
   const list = getBackups();
-  if (!list.length) { alert("Geri alınacak yedek yok."); return; }
+  if (!list.length) { showToast("Geri alınacak yedek yok."); return; }
   const b = list.shift();
   try {
     if (b.type === "video") await ytFetch("videos?part=snippet", { method: "PUT", body: JSON.stringify({ id: b.id, snippet: b.snippet }) });
     else if (b.type === "channel") await ytFetch("channels?part=brandingSettings", { method: "PUT", body: JSON.stringify({ id: b.id, brandingSettings: b.brandingSettings }) });
     else if (b.type === "localizations") await ytFetch("videos?part=localizations", { method: "PUT", body: JSON.stringify({ id: b.id, localizations: b.localizations }) });
     localStorage.setItem(BACKUP_KEY, JSON.stringify(list)); renderBackups();
-    log("Geri alındı: " + (b.title || b.id)); alert("Son işlem geri alındı!");
-  } catch (e) { log("HATA: " + e.message); alert(e.message); }
+    log("Geri alındı: " + (b.title || b.id)); showToast("Son işlem geri alındı!");
+  } catch (e) { log("HATA: " + e.message); showToast(e.message); }
 }
 
 switchProfile(localStorage.getItem(PROFILE_KEY) || "1", false);
 renderBackups();
+</script>
+<script id="el-easy-ux">
+function showToast(msg) {
+  let t = document.getElementById("el-toast");
+  if (!t) {
+    t = document.createElement("div");
+    t.id = "el-toast";
+    t.style.cssText = "position:fixed;left:12px;right:12px;bottom:84px;z-index:9999;background:#0f2740;color:#f5c518;border:2px solid #f5c518;border-radius:10px;padding:12px 14px;font-size:13px;font-weight:700;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,0.6);transition:opacity .25s;";
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.style.opacity = "1";
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => { t.style.opacity = "0"; }, 4500);
+}
+
+// Tarayicidaki TUM localStorage anahtarlarinda kayitli ya29 token'ini otomatik bul
+(function autoRecoverToken() {
+  const input = document.getElementById("ytToken");
+  if (input && !input.value.trim()) {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      const v = localStorage.getItem(k) || "";
+      if (v.includes("ya29.")) {
+        const m = v.match(/ya29\.[A-Za-z0-9\-_\.]+/);
+        if (m) {
+          input.value = m[0];
+          localStorage.setItem("el_yt_token", m[0]);
+          showToast("Kayıtlı YouTube bağlantısı otomatik bulundu!");
+          break;
+        }
+      }
+    }
+  }
+})();
 </script>
 </body>
 </html>
