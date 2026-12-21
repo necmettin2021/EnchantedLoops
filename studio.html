@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0b0f19">
+<title>YouTube AI Studio Direct</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+  :root {
+    --bg: #0b0f19; --card: #151c2c; --border: #26314a;
+    --text: #f8fafc; --muted: #94a3b8;
+    --enc: #8b5cf6; --ley: #22c55e; --accent: #38bdf8;
+  }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding: 14px 14px 50px; }
+  .wrap { max-width: 560px; margin: 0 auto; }
+  .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .top h1 { margin: 0; font-size: 17px; }
+  .gear { background: var(--card); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 7px 11px; font-size: 12px; cursor: pointer; }
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .tab { padding: 11px 8px; border-radius: 12px; border: 2px solid var(--border); background: var(--card); color: var(--muted); font-weight: 700; font-size: 13px; text-align: center; cursor: pointer; }
+  .tab.active-enc { border-color: var(--enc); color: #fff; background: rgba(139,92,246,.16); }
+  .tab.active-ley { border-color: var(--ley); color: #fff; background: rgba(34,197,94,.16); }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 15px; margin-bottom: 12px; }
+  .status { font-size: 12px; padding: 8px 10px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .status.ok { border-color: #22c55e; color: #86efac; }
+  label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; font-weight: 600; }
+  label:first-child { margin-top: 0; }
+  input, select, textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 10px 12px; font-size: 14px; outline: none; }
+  textarea { resize: vertical; line-height: 1.45; }
+  .btn { width: 100%; padding: 13px; border: none; border-radius: 12px; font-size: 14px; font-weight: 800; cursor: pointer; margin-top: 12px; color: #fff; background: var(--enc); }
+  .btn.ley { background: var(--ley); color: #052e16; }
+  .btn.blue { background: var(--accent); color: #082f49; }
+  .btn.save { background: #16a34a; color: #fff; }
+  .btn:disabled { opacity: .6; }
+  .vid-item { display: flex; gap: 10px; align-items: center; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px; margin-top: 8px; cursor: pointer; }
+  .vid-item.sel { border-color: var(--accent); background: rgba(56,189,248,.1); }
+  .vid-item img { width: 64px; height: 36px; object-fit: cover; border-radius: 6px; }
+  .vid-item div { font-size: 12px; font-weight: 600; line-height: 1.3; }
+  .langs { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 6px; }
+  .lang-item { display: flex; align-items: center; gap: 6px; background: var(--bg); border: 1px solid var(--border); padding: 7px 9px; border-radius: 8px; font-size: 12px; }
+  .lang-item input { width: auto; margin: 0; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>⚡ YouTube Direct Studio</h1>
+    <button class="gear" onclick="toggleBox('keyBox')">🔑 Ayarlar</button>
+  </div>
+
+  <div id="keyBox" class="card hidden">
+    <label>Gemini API Anahtarı</label>
+    <input id="apiKey" type="password" placeholder="AIza...">
+    <label>Google OAuth Client ID (Hazır Gömülü)</label>
+    <input id="clientId">
+    <button class="btn blue" onclick="saveKeys()">Kaydet</button>
+  </div>
+
+  <div class="tabs">
+    <div id="tEnc" class="tab active-enc" onclick="setKanal('enc')">🌙 Enchanted Loops</div>
+    <div id="tLey" class="tab" onclick="setKanal('ley')">🌿 Leyla Ergin</div>
+  </div>
+
+  <div class="card">
+    <div id="authStatus" class="status">
+      <span>🔴 YouTube bağlı değil</span>
+      <button class="gear" style="padding:5px 10px" onclick="googleGiris()">Google ile Bağlan</button>
+    </div>
+    <button id="btnCek" class="btn blue hidden" style="margin-top:10px;padding:10px" onclick="videolariCek()">📥 Kanaldaki Son Videoları Getir</button>
+    <div id="vidList"></div>
+  </div>
+
+  <div class="card">
+    <label>Video Konusu / Mevcut Başlık</label>
+    <input id="vKonu" placeholder="Listeden video seç veya konuyu yaz">
+    <label>Seçili Video ID</label>
+    <input id="vId" placeholder="Listeden seçince otomatik dolar">
+    <button id="btnUret" class="btn" onclick="uret()">✨ SEO Üret (Yöresel + Küresel)</button>
+  </div>
+
+  <div id="resBox" class="card hidden">
+    <label>Başlık</label>
+    <input id="oBaslik">
+    <label>Açıklama</label>
+    <textarea id="oAciklama" rows="6"></textarea>
+    <label>Etiketler (virgülle ayrılmış)</label>
+    <textarea id="oEtiket" rows="2"></textarea>
+    <label>Otomatik Yerelleştirme (Yüksek RPM Ülkeler)</label>
+    <div class="langs">
+      <label class="lang-item"><input type="checkbox" value="en-US" checked> 🇺🇸 ABD</label>
+      <label class="lang-item"><input type="checkbox" value="en-GB" checked> 🇬🇧 İngiltere</label>
+      <label class="lang-item"><input type="checkbox" value="de" checked> 🇩🇪 Almanya</label>
+      <label class="lang-item"><input type="checkbox" value="fr" checked> 🇫🇷 Fransa</label>
+      <label class="lang-item"><input type="checkbox" value="ja" checked> 🇯🇵 Japonya</label>
+      <label class="lang-item"><input type="checkbox" value="es" checked> 🇪🇸 İspanya</label>
+      <label class="lang-item"><input type="checkbox" value="sv"> 🇸🇪 İsveç</label>
+      <label class="lang-item"><input type="checkbox" value="nl"> 🇳🇱 Hollanda</label>
+    </div>
+    <button id="btnYaz" class="btn save" onclick="kanalaIsle()">🚀 Doğrudan YouTube Kanalına İşle</button>
+  </div>
+</div>
+
+<script>
+const DEFAULT_CLIENT_ID = "428933468966-484mcag3a2s3kmhulu3oras5b960ad33.apps.googleusercontent.com";
+
+let kanal = "enc";
+let accessToken = null;
+let tokenClient = null;
+
+if (!localStorage.getItem("yt_client_id")) {
+  localStorage.setItem("yt_client_id", DEFAULT_CLIENT_ID);
+}
+
+document.getElementById("apiKey").value = localStorage.getItem("yt_gemini_key") || "";
+document.getElementById("clientId").value = localStorage.getItem("yt_client_id") || DEFAULT_CLIENT_ID;
+
+function toggleBox(id) { document.getElementById(id).classList.toggle("hidden"); }
+function saveKeys() {
+  localStorage.setItem("yt_gemini_key", document.getElementById("apiKey").value.trim());
+  localStorage.setItem("yt_client_id", document.getElementById("clientId").value.trim());
+  toggleBox("keyBox");
+  alert("Ayarlar kaydedildi!");
+}
+
+function setKanal(k) {
+  kanal = k;
+  document.getElementById("tEnc").className = "tab" + (k === "enc" ? " active-enc" : "");
+  document.getElementById("tLey").className = "tab" + (k === "ley" ? " active-ley" : "");
+  document.getElementById("btnUret").className = k === "enc" ? "btn" : "btn ley";
+  accessToken = null;
+  document.getElementById("authStatus").className = "status";
+  document.getElementById("authStatus").innerHTML = `<span>🔴 ${k === 'enc' ? 'Enchanted Loops' : 'Leyla Ergin'} seçili (Giriş yap)</span><button class="gear" style="padding:5px 10px" onclick="googleGiris()">Bağlan</button>`;
+  document.getElementById("btnCek").classList.add("hidden");
+  document.getElementById("vidList").innerHTML = "";
+}
+
+function googleGiris() {
+  const cid = localStorage.getItem("yt_client_id") || DEFAULT_CLIENT_ID;
+  tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: cid,
+    scope: "https://www.googleapis.com/auth/youtube.force-ssl",
+    prompt: "select_account",
+    callback: (resp) => {
+      if (resp.access_token) {
+        accessToken = resp.access_token;
+        document.getElementById("authStatus").className = "status ok";
+        document.getElementById("authStatus").innerHTML = `<span>🟢 Bağlandı (${kanal === 'enc' ? 'Enchanted Loops' : 'Leyla Ergin'})</span><button class="gear" style="padding:4px 8px" onclick="googleGiris()">Değiştir</button>`;
+        document.getElementById("btnCek").classList.remove("hidden");
+        videolariCek();
+      }
+    }
+  });
+  tokenClient.requestAccessToken();
+}
+
+async function videolariCek() {
+  if (!accessToken) return;
+  const list = document.getElementById("vidList");
+  list.innerHTML = "<div style='font-size:12px;margin-top:8px;color:#94a3b8'>Videolar yükleniyor...</div>";
+  try {
+    const ch = await fetch("https://www.googleapis.com/youtube/v3/channels?part=contentDetails&mine=true", {
+      headers: { Authorization: "Bearer " + accessToken }
+    }).then(r => r.json());
+    const uploads = ch.items[0].contentDetails.relatedPlaylists.uploads;
+    const pl = await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=8&playlistId=${uploads}`, {
+      headers: { Authorization: "Bearer " + accessToken }
+    }).then(r => r.json());
+    list.innerHTML = "";
+    pl.items.forEach(it => {
+      const vid = it.snippet.resourceId.videoId;
+      const title = it.snippet.title;
+      const thumb = it.snippet.thumbnails.default.url;
+      const el = document.createElement("div");
+      el.className = "vid-item";
+      el.innerHTML = `<img src="${thumb}"><div>${title}</div>`;
+      el.onclick = () => {
+        document.querySelectorAll(".vid-item").forEach(x => x.classList.remove("sel"));
+        el.classList.add("sel");
+        document.getElementById("vId").value = vid;
+        document.getElementById("vKonu").value = title;
+      };
+      list.appendChild(el);
+    });
+  } catch (e) { list.innerHTML = "<div style='color:#ef4444;font-size:12px;margin-top:8px'>Videolar alınamadı.</div>"; }
+}
+
+async function gemini(prompt) {
+  const key = localStorage.getItem("yt_gemini_key");
+  if (!key) { toggleBox("keyBox"); throw new Error("Gemini API Anahtarını gir."); }
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+  });
+  const data = await res.json();
+  return JSON.parse(data.candidates[0].content.parts[0].text.replace(/```json|```/g, "").trim());
+}
+
+async function uret() {
+  const konu = document.getElementById("vKonu").value.trim();
+  if (!konu) return alert("Video konusu yaz veya listeden seç.");
+  const btn = document.getElementById("btnUret");
+  btn.disabled = true; btn.textContent = "⏳ Hazırlanıyor...";
+  try {
+    const prompt = kanal === "enc"
+      ? `You are a YouTube SEO expert for 'Enchanted Loops' (US English ambient loop videos with music). Topic: "${konu}". Return ONLY valid JSON: {"baslik":"high CTR US English title","aciklama":"SEO description with US/UK/CA/AU synonyms and hashtags","etiketler":"comma separated tags under 450 chars"}`
+      : `Sen 'Leyla Ergin' (@leylaergin_official) YouTube kanali icin Turkce SEO uzmanisin. Dogal koy yasami, bahce ve geleneksel yemekler (sehir/yapay dil yok). Konu: "${konu}". Ege, Karadeniz, Ic Anadolu dahil tum yorelerdeki alternatif isimleri (ornek: kanlica/cintar/melki/cam mantari) aciklama ve etiketlere dogalca ekle. Sadece gecerli JSON dondur: {"baslik":"...","aciklama":"...","etiketler":"virgulle ayrilmis 450 karakter alti"}`;
+    const d = await gemini(prompt);
+    document.getElementById("oBaslik").value = d.baslik || "";
+    document.getElementById("oAciklama").value = d.aciklama || "";
+    document.getElementById("oEtiket").value = d.etiketler || "";
+    document.getElementById("resBox").classList.remove("hidden");
+  } catch (e) { alert(e.message || "Hata oluştu."); }
+  finally { btn.disabled = false; btn.textContent = "✨ SEO Üret (Yöresel + Küresel)"; }
+}
+
+async function kanalaIsle() {
+  const vid = document.getElementById("vId").value.trim();
+  if (!accessToken || !vid) return alert("Önce Google ile bağlan ve listeden video seç.");
+  const btn = document.getElementById("btnYaz");
+  btn.disabled = true; btn.textContent = "⏳ YouTube'a işleniyor...";
+  try {
+    const baslik = document.getElementById("oBaslik").value.trim();
+    const aciklama = document.getElementById("oAciklama").value.trim();
+    const etiketler = document.getElementById("oEtiket").value.split(",").map(s => s.trim()).filter(Boolean);
+    const diller = [...document.querySelectorAll(".langs input:checked")].map(x => x.value);
+
+    let localizations = {};
+    if (diller.length) {
+      const lp = `Localize this YouTube title and description for these language codes: ${diller.join(", ")}. Do NOT translate literally—use local search terms. Title: "${baslik}". Description: "${aciklama}". Return ONLY JSON object keyed by language code, e.g.: {"de":{"title":"...","description":"..."}}`;
+      localizations = await gemini(lp);
+    }
+
+    const cur = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=snippet&id=${vid}`, {
+      headers: { Authorization: "Bearer " + accessToken }
+    }).then(r => r.json());
+    const catId = cur.items[0].snippet.categoryId || (kanal === "enc" ? "10" : "22");
+
+    const body = {
+      id: vid,
+      snippet: { title: baslik, description: aciklama, tags: etiketler, categoryId: catId },
+      localizations: localizations
+    };
+    const put = await fetch("https://www.googleapis.com/youtube/v3/videos?part=snippet,localizations", {
+      method: "PUT",
+      headers: { Authorization: "Bearer " + accessToken, "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    if (!put.ok) throw new Error("YouTube güncelleme hatası: " + (await put.text()));
+    alert("✅ BAŞARILI! Başlık, açıklama, etiketler ve " + diller.length + " dil doğrudan YouTube kanalına işlendi.");
+  } catch (e) { alert(e.message || "Hata oluştu."); }
+  finally { btn.disabled = false; btn.textContent = "🚀 Doğrudan YouTube Kanalına İşle"; }
+}
+</script>
+</body>
+</html>
