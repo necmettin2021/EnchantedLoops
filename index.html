@@ -661,34 +661,58 @@ function showToast(msg) {
   }
 })();
 </script>
+<script src="https://accounts.google.com/gsi/client"></script>
 <script id="el-oauth-helper">
+const DEFAULT_CLIENT_ID = "428933468966-k4fnabkhahhqfqukvqmnm9i2cb7du0mb.apps.googleusercontent.com";
+
+function startOAuthFlow(clientId) {
+  try {
+    const client = google.accounts.oauth2.initTokenClient({
+      client_id: clientId,
+      scope: "https://www.googleapis.com/auth/youtube",
+      callback: (resp) => {
+        if (resp.error) {
+          showToast("Giriş hatası: " + (resp.error_description || resp.error));
+          return;
+        }
+        const tokenEl = document.getElementById("ytToken");
+        if (tokenEl) tokenEl.value = resp.access_token;
+        if (typeof saveKeys === "function") saveKeys();
+        showToast("Bağlantı kuruldu! Videolar çekiliyor...");
+        if (typeof loadMyChannel === "function") loadMyChannel();
+      }
+    });
+    client.requestAccessToken({ prompt: "select_account" });
+  } catch (e) {
+    showToast("OAuth başlatılamadı: " + e.message);
+  }
+}
+
 function googleSignIn() {
-  const clientId = (document.getElementById("oauthClientId")?.value || "").trim();
-  if (!clientId) {
-    showToast("Tek tıkla giriş için Google Cloud OAuth Client ID girin veya doğrudan ya29... Token yapıştırın.");
+  const cidInput = document.getElementById("oauthClientId");
+  const clientId = (cidInput?.value || "").trim() || DEFAULT_CLIENT_ID;
+  if (cidInput && !cidInput.value.trim()) cidInput.value = clientId;
+  localStorage.setItem("el_oauth_client_id", clientId);
+
+  if (window.google && google.accounts && google.accounts.oauth2) {
+    startOAuthFlow(clientId);
     return;
   }
-  localStorage.setItem("el_oauth_client_id", clientId);
-  if (!window.google || !google.accounts || !google.accounts.oauth2) { const s=document.createElement("script"); s.src="https://accounts.google.com/gsi/client"; s.onload=()=>googleSignIn(); document.head.appendChild(s); showToast("Google girişi açılıyor..."); return; }
-  const client = google.accounts.oauth2.initTokenClient({
-    client_id: clientId,
-    scope: "https://www.googleapis.com/auth/youtube",
-    callback: (resp) => {
-      if (resp.error) { showToast("Giriş hatası: " + resp.error); return; }
-      const token = resp.access_token;
-      document.getElementById("ytToken").value = token;
-      saveKeys();
-      showToast("YouTube bağlantısı kuruldu! Videolar çekiliyor...");
-      loadMyChannel();
-    }
-  });
-  client.requestAccessToken();
+
+  showToast("Google giriş servisi indiriliyor...");
+  const s = document.createElement("script");
+  s.src = "https://accounts.google.com/gsi/client";
+  s.async = true;
+  s.onload = () => startOAuthFlow(clientId);
+  s.onerror = () => showToast("Google sunucusuna ulaşılamadı. Reklam engelleyici veya VPN açıksa kapatın.");
+  document.head.appendChild(s);
 }
 
 window.addEventListener("DOMContentLoaded", () => {
-  const savedCid = localStorage.getItem("el_oauth_client_id");
   const cidInput = document.getElementById("oauthClientId");
-  if (savedCid && cidInput) cidInput.value = savedCid;
+  if (cidInput && !cidInput.value.trim()) {
+    cidInput.value = localStorage.getItem("el_oauth_client_id") || DEFAULT_CLIENT_ID;
+  }
 });
 </script>
 </body>
