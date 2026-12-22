@@ -961,5 +961,33 @@ window.addEventListener("DOMContentLoaded", () => {
   window.addEventListener("DOMContentLoaded", injectMasterLanguages);
 })();
 </script>
+<script id="el-retry-fix">
+(function() {
+  const prevFetch = window.fetch;
+  window.fetch = async function(input, init) {
+    const url = typeof input === "string" ? input : (input && input.url ? input.url : "");
+    const isGemini = url.includes("generativelanguage.googleapis.com");
+    const maxTries = isGemini ? 3 : 2;
+    let lastErr;
+
+    for (let i = 1; i <= maxTries; i++) {
+      try {
+        const res = await prevFetch.call(this, input, init);
+        if (isGemini && res.status === 503 && i < maxTries) {
+          await new Promise(r => setTimeout(r, 3500 * i));
+          continue;
+        }
+        return res;
+      } catch (e) {
+        lastErr = e;
+        if (i < maxTries) {
+          await new Promise(r => setTimeout(r, 2500 * i));
+        }
+      }
+    }
+    throw lastErr;
+  };
+})();
+</script>
 </body>
 </html>
