@@ -853,5 +853,113 @@ window.addEventListener("DOMContentLoaded", () => {
   });
 })();
 </script>
+<script id="el-master-seo-patch">
+(function() {
+  // =========================================================================
+  // 1. GENISLETILMIS HEDEF DILLER (Yuksek RPM + Turk Dunyasi + Arap/MENA)
+  // =========================================================================
+  window.EL_MASTER_LANGS = [
+    { code: "tr", name: "Türkçe (Türkiye)" },
+    { code: "az", name: "Azerbaycan Türkçesi (AZ)" },
+    { code: "kk", name: "Kazakça (KZ)" },
+    { code: "uz", name: "Özbekçe (UZ)" },
+    { code: "ar", name: "Arapça (MENA - Çok Yüksek İzlenme)" },
+    { code: "en", name: "İngilizce (ABD/UK/CA/AU - En Yüksek RPM)" },
+    { code: "de", name: "Almanca (DACH - Çok Yüksek RPM)" },
+    { code: "fr", name: "Fransızca (FR/CH/CA)" },
+    { code: "nl", name: "Hollandaca (Yüksek RPM)" },
+    { code: "sv", name: "İsveççe (Yüksek RPM)" },
+    { code: "no", name: "Norveççe (Yüksek RPM)" },
+    { code: "da", name: "Danca (Yüksek RPM)" },
+    { code: "ja", name: "Japonca (Yüksek RPM)" },
+    { code: "ko", name: "Korece (Yüksek RPM)" },
+    { code: "es", name: "İspanyolca (ABD/ES/LATAM)" },
+    { code: "it", name: "İtalyanca" },
+    { code: "pt", name: "Portekizce (Brezilya/PT - Yüksek İzlenme)" },
+    { code: "ru", name: "Rusça (Geniş Erişim)" },
+    { code: "hi", name: "Hintçe (Yüksek İzlenme Hacmi)" },
+    { code: "id", name: "Endonezce (Yüksek İzlenme)" }
+  ];
+
+  function injectMasterLanguages() {
+    document.querySelectorAll("select").forEach(sel => {
+      const hasTr = Array.from(sel.options).some(o => o.value === "tr" || /türkçe/i.test(o.text));
+      const hasEn = Array.from(sel.options).some(o => o.value === "en" || /ingilizce|english/i.test(o.text));
+      if (hasTr || hasEn) {
+        window.EL_MASTER_LANGS.forEach(l => {
+          if (!Array.from(sel.options).some(o => o.value === l.code)) {
+            const opt = document.createElement("option");
+            opt.value = l.code;
+            opt.textContent = l.name;
+            sel.appendChild(opt);
+          }
+        });
+      }
+    });
+  }
+
+  // =========================================================================
+  // 2. FETCH KALKANI:
+  //    a) YouTube API: 95 karakter baslik siniri + bos aciklama/karakter duzeltme
+  //    b) Gemini API: Uydurma/abartili aciklama yasagi + Trend SEO talimati
+  // =========================================================================
+  const origFetch = window.fetch;
+  const SEO_STRICT_RULE = "\n\n[KESIN SEO KURALLARI - UYULMASI ZORUNLU]:\n" +
+    "1. Basliklar KESINLIKLE en fazla 90 karakter olsun ve < veya > icermesin.\n" +
+    "2. Videoda acikca belirtilmeyen hicbir ayrintiyi UYDURMA. 'ayrintilariyla gosterdik', 'sunlari bunlari izleyeceksiniz', 'adim adim anlattik', 'detayli tarif' gibi kalip ve abartili cumleler KESINLIKLE KURMA.\n" +
+    "3. Detay verilmediyse sadece videonun konusuna uygun, dogal, samimi ve genel bir aciklama yaz.\n" +
+    "4. Etiket ve anahtar kelimelerde YouTube'da gercekten cok aranan, yuksek erisimli ve guncel trend ifadeleri kullan (gereksiz hashtag yigini yapma).";
+
+  window.fetch = async function(input, init) {
+    try {
+      const url = typeof input === "string" ? input : (input && input.url ? input.url : "");
+
+      // (a) YouTube Data API - Hata ve Karakter Korumasi
+      if (url.includes("googleapis.com/youtube/v3/videos") && init && typeof init.body === "string") {
+        const body = JSON.parse(init.body);
+        const cleanTitle = (t) => String(t || "").replace(/[<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 95);
+        const cleanDesc = (d, fallback) => {
+          let txt = String(d || "").replace(/[<>]/g, "").trim();
+          if (!txt) txt = String(fallback || "Video").replace(/[<>]/g, "").trim();
+          return txt;
+        };
+
+        const mainTitle = (body.snippet && body.snippet.title) ? cleanTitle(body.snippet.title) : "";
+        const mainDesc  = (body.snippet && body.snippet.description) ? String(body.snippet.description) : "";
+
+        if (body.snippet && body.snippet.title) body.snippet.title = mainTitle;
+        if (body.localizations && typeof body.localizations === "object") {
+          for (const lang of Object.keys(body.localizations)) {
+            const loc = body.localizations[lang];
+            if (!loc) continue;
+            if (loc.title) loc.title = cleanTitle(loc.title);
+            loc.description = cleanDesc(loc.description, mainDesc || loc.title || mainTitle);
+          }
+        }
+        init = Object.assign({}, init, { body: JSON.stringify(body) });
+      }
+
+      // (b) Gemini API - Uydurma Aciklama Yasagi & Yuksek Kalite SEO Enjeksiyonu
+      if (url.includes("generativelanguage.googleapis.com") && init && typeof init.body === "string") {
+        const gBody = JSON.parse(init.body);
+        if (Array.isArray(gBody.contents) && gBody.contents.length > 0) {
+          const lastContent = gBody.contents[gBody.contents.length - 1];
+          if (lastContent && Array.isArray(lastContent.parts) && lastContent.parts.length > 0) {
+            const lastPart = lastContent.parts[lastContent.parts.length - 1];
+            if (lastPart && typeof lastPart.text === "string" && !lastPart.text.includes("[KESIN SEO KURALLARI")) {
+              lastPart.text += SEO_STRICT_RULE;
+            }
+          }
+        }
+        init = Object.assign({}, init, { body: JSON.stringify(gBody) });
+      }
+    } catch (e) {}
+
+    return origFetch.call(this, input, init);
+  };
+
+  window.addEventListener("DOMContentLoaded", injectMasterLanguages);
+})();
+</script>
 </body>
 </html>
