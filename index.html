@@ -129,6 +129,46 @@
     .tab { flex: 0 0 auto; font-size: 11px; padding: 10px 11px; }
   }
 </style>
+<style id="el-ultimate-css">
+  :root {
+    --we-gold: #f5b942;
+    --we-dark: #0b1624;
+    --we-panel: #13253a;
+    --we-border: #2b4c7e;
+    --we-green: #22c55e;
+  }
+  #el-we-bar {
+    position: sticky; top: 0; z-index: 9999;
+    display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 5px;
+    align-items: center; justify-content: space-between;
+    background: linear-gradient(90deg, #09121d, #13253a 60%, #09121d);
+    border-bottom: 2px solid var(--we-gold);
+    padding: 6px 8px; font-family: system-ui, -apple-system, sans-serif;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.45);
+  }
+  #el-we-bar::-webkit-scrollbar { height: 0; }
+  .we-pill {
+    white-space: nowrap; font-size: 11px; font-weight: 700;
+    padding: 5px 9px; border-radius: 6px; border: 1px solid transparent;
+    cursor: pointer; transition: transform 0.08s ease, filter 0.12s ease;
+    color: #fff;
+  }
+  .we-pill:active { transform: scale(0.95); }
+  .we-brand { background: var(--we-gold); color: #09121d; letter-spacing: 0.4px; }
+  .we-new   { background: #166534; border-color: #22c55e; }
+  .we-miss  { background: #1d4ed8; border-color: #60a5fa; }
+  .we-help  { background: #581c87; border-color: #c084fc; }
+  .we-sfx   { background: #1e293b; border-color: var(--we-gold); color: var(--we-gold); }
+  #el-status-toast {
+    position: fixed; right: 10px; bottom: 72px; z-index: 9998;
+    background: rgba(11, 22, 36, 0.92); color: #e2e8f0;
+    border: 1px solid var(--we-gold); border-radius: 8px;
+    padding: 5px 10px; font-size: 11px; font-weight: 600;
+    pointer-events: none; opacity: 0; transition: opacity 0.2s ease;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+  }
+  #el-status-toast.show { opacity: 1; }
+</style>
 </head>
 <body>
 <header>
@@ -853,150 +893,53 @@ window.addEventListener("DOMContentLoaded", () => {
   });
 })();
 </script>
-<script id="el-master-seo-patch">
+<script id="el-ultimate-engine">
 (function() {
   // =========================================================================
-  // 1. GENISLETILMIS HEDEF DILLER (Yuksek RPM + Turk Dunyasi + Arap/MENA)
+  // 1. 20 HEDEF DIL (Yuksek RPM + Turk Dunyasi + Arap/MENA)
   // =========================================================================
   window.EL_MASTER_LANGS = [
-    { code: "tr", name: "Türkçe (Türkiye)" },
+    { code: "tr", name: "Türkçe (TR)" },
     { code: "az", name: "Azerbaycan Türkçesi (AZ)" },
     { code: "kk", name: "Kazakça (KZ)" },
     { code: "uz", name: "Özbekçe (UZ)" },
-    { code: "ar", name: "Arapça (MENA - Çok Yüksek İzlenme)" },
-    { code: "en", name: "İngilizce (ABD/UK/CA/AU - En Yüksek RPM)" },
-    { code: "de", name: "Almanca (DACH - Çok Yüksek RPM)" },
+    { code: "ar", name: "Arapça (MENA)" },
+    { code: "en", name: "İngilizce (US/UK/CA/AU)" },
+    { code: "de", name: "Almanca (DACH)" },
     { code: "fr", name: "Fransızca (FR/CH/CA)" },
-    { code: "nl", name: "Hollandaca (Yüksek RPM)" },
-    { code: "sv", name: "İsveççe (Yüksek RPM)" },
-    { code: "no", name: "Norveççe (Yüksek RPM)" },
-    { code: "da", name: "Danca (Yüksek RPM)" },
-    { code: "ja", name: "Japonca (Yüksek RPM)" },
-    { code: "ko", name: "Korece (Yüksek RPM)" },
-    { code: "es", name: "İspanyolca (ABD/ES/LATAM)" },
-    { code: "it", name: "İtalyanca" },
-    { code: "pt", name: "Portekizce (Brezilya/PT - Yüksek İzlenme)" },
-    { code: "ru", name: "Rusça (Geniş Erişim)" },
-    { code: "hi", name: "Hintçe (Yüksek İzlenme Hacmi)" },
-    { code: "id", name: "Endonezce (Yüksek İzlenme)" }
+    { code: "nl", name: "Hollandaca (NL)" },
+    { code: "sv", name: "İsveççe (SE)" },
+    { code: "no", name: "Norveççe (NO)" },
+    { code: "da", name: "Danca (DK)" },
+    { code: "ja", name: "Japonca (JP)" },
+    { code: "ko", name: "Korece (KR)" },
+    { code: "es", name: "İspanyolca (US/ES/LATAM)" },
+    { code: "it", name: "İtalyanca (IT)" },
+    { code: "pt", name: "Portekizce (BR/PT)" },
+    { code: "ru", name: "Rusça (RU)" },
+    { code: "hi", name: "Hintçe (IN)" },
+    { code: "id", name: "Endonezce (ID)" }
   ];
 
-  function injectMasterLanguages() {
-    document.querySelectorAll("select").forEach(sel => {
-      const hasTr = Array.from(sel.options).some(o => o.value === "tr" || /türkçe/i.test(o.text));
-      const hasEn = Array.from(sel.options).some(o => o.value === "en" || /ingilizce|english/i.test(o.text));
-      if (hasTr || hasEn) {
-        window.EL_MASTER_LANGS.forEach(l => {
-          if (!Array.from(sel.options).some(o => o.value === l.code)) {
-            const opt = document.createElement("option");
-            opt.value = l.code;
-            opt.textContent = l.name;
-            sel.appendChild(opt);
-          }
-        });
-      }
-    });
+  // =========================================================================
+  // 2. TOAST BILDIRIM + WINNING ELEVEN SES MOTORU
+  // =========================================================================
+  let toastTimer = null;
+  function showToast(msg) {
+    let t = document.getElementById("el-status-toast");
+    if (!t) {
+      t = document.createElement("div");
+      t.id = "el-status-toast";
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
   }
 
-  // =========================================================================
-  // 2. FETCH KALKANI:
-  //    a) YouTube API: 95 karakter baslik siniri + bos aciklama/karakter duzeltme
-  //    b) Gemini API: Uydurma/abartili aciklama yasagi + Trend SEO talimati
-  // =========================================================================
-  const origFetch = window.fetch;
-  const SEO_STRICT_RULE = "\n\n[KESIN SEO KURALLARI - UYULMASI ZORUNLU]:\n" +
-    "1. Basliklar KESINLIKLE en fazla 90 karakter olsun ve < veya > icermesin.\n" +
-    "2. Videoda acikca belirtilmeyen hicbir ayrintiyi UYDURMA. 'ayrintilariyla gosterdik', 'sunlari bunlari izleyeceksiniz', 'adim adim anlattik', 'detayli tarif' gibi kalip ve abartili cumleler KESINLIKLE KURMA.\n" +
-    "3. Detay verilmediyse sadece videonun konusuna uygun, dogal, samimi ve genel bir aciklama yaz.\n" +
-    "4. Etiket ve anahtar kelimelerde YouTube'da gercekten cok aranan, yuksek erisimli ve guncel trend ifadeleri kullan (gereksiz hashtag yigini yapma).";
-
-  window.fetch = async function(input, init) {
-    try {
-      const url = typeof input === "string" ? input : (input && input.url ? input.url : "");
-
-      // (a) YouTube Data API - Hata ve Karakter Korumasi
-      if (url.includes("googleapis.com/youtube/v3/videos") && init && typeof init.body === "string") {
-        const body = JSON.parse(init.body);
-        const cleanTitle = (t) => String(t || "").replace(/[<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 95);
-        const cleanDesc = (d, fallback) => {
-          let txt = String(d || "").replace(/[<>]/g, "").trim();
-          if (!txt) txt = String(fallback || "Video").replace(/[<>]/g, "").trim();
-          return txt;
-        };
-
-        const mainTitle = (body.snippet && body.snippet.title) ? cleanTitle(body.snippet.title) : "";
-        const mainDesc  = (body.snippet && body.snippet.description) ? String(body.snippet.description) : "";
-
-        if (body.snippet && body.snippet.title) body.snippet.title = mainTitle;
-        if (body.localizations && typeof body.localizations === "object") {
-          for (const lang of Object.keys(body.localizations)) {
-            const loc = body.localizations[lang];
-            if (!loc) continue;
-            if (loc.title) loc.title = cleanTitle(loc.title);
-            loc.description = cleanDesc(loc.description, mainDesc || loc.title || mainTitle);
-          }
-        }
-        init = Object.assign({}, init, { body: JSON.stringify(body) });
-      }
-
-      // (b) Gemini API - Uydurma Aciklama Yasagi & Yuksek Kalite SEO Enjeksiyonu
-      if (url.includes("generativelanguage.googleapis.com") && init && typeof init.body === "string") {
-        const gBody = JSON.parse(init.body);
-        if (Array.isArray(gBody.contents) && gBody.contents.length > 0) {
-          const lastContent = gBody.contents[gBody.contents.length - 1];
-          if (lastContent && Array.isArray(lastContent.parts) && lastContent.parts.length > 0) {
-            const lastPart = lastContent.parts[lastContent.parts.length - 1];
-            if (lastPart && typeof lastPart.text === "string" && !lastPart.text.includes("[KESIN SEO KURALLARI")) {
-              lastPart.text += SEO_STRICT_RULE;
-            }
-          }
-        }
-        init = Object.assign({}, init, { body: JSON.stringify(gBody) });
-      }
-    } catch (e) {}
-
-    return origFetch.call(this, input, init);
-  };
-
-  window.addEventListener("DOMContentLoaded", injectMasterLanguages);
-})();
-</script>
-<script id="el-retry-fix">
-(function() {
-  const prevFetch = window.fetch;
-  window.fetch = async function(input, init) {
-    const url = typeof input === "string" ? input : (input && input.url ? input.url : "");
-    const isGemini = url.includes("generativelanguage.googleapis.com");
-    const maxTries = isGemini ? 3 : 2;
-    let lastErr;
-
-    for (let i = 1; i <= maxTries; i++) {
-      try {
-        const res = await prevFetch.call(this, input, init);
-        if (isGemini && res.status === 503 && i < maxTries) {
-          await new Promise(r => setTimeout(r, 3500 * i));
-          continue;
-        }
-        return res;
-      } catch (e) {
-        lastErr = e;
-        if (i < maxTries) {
-          await new Promise(r => setTimeout(r, 2500 * i));
-        }
-      }
-    }
-    throw lastErr;
-  };
-})();
-</script>
-<script id="el-we-pro">
-(function() {
-  // =========================================================================
-  // 1. WINNING ELEVEN RETRO MENU SESLERI (Harici dosya gerektirmez)
-  // =========================================================================
   let audioCtx = null;
   let soundOn = localStorage.getItem("el_we_sound") !== "off";
-
   function playWESound(type) {
     if (!soundOn) return;
     try {
@@ -1004,26 +947,21 @@ window.addEventListener("DOMContentLoaded", () => {
       if (audioCtx.state === "suspended") audioCtx.resume();
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
+      osc.connect(gain); gain.connect(audioCtx.destination);
       const now = audioCtx.currentTime;
-
       if (type === "move") {
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(660, now);
+        osc.type = "triangle"; osc.frequency.setValueAtTime(660, now);
         gain.gain.setValueAtTime(0.04, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
         osc.start(now); osc.stop(now + 0.05);
       } else if (type === "ok") {
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(523.25, now);
+        osc.type = "sine"; osc.frequency.setValueAtTime(523.25, now);
         osc.frequency.setValueAtTime(783.99, now + 0.06);
-        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.setValueAtTime(0.055, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
         osc.start(now); osc.stop(now + 0.17);
-      } else if (type === "cancel") {
-        osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(280, now);
+      } else {
+        osc.type = "sawtooth"; osc.frequency.setValueAtTime(280, now);
         osc.frequency.setValueAtTime(210, now + 0.06);
         gain.gain.setValueAtTime(0.04, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
@@ -1041,21 +979,164 @@ window.addEventListener("DOMContentLoaded", () => {
   }, true);
 
   // =========================================================================
-  // 2. WINNING ELEVEN KOMUT CUBUGU (Ses Ac/Kapat + Yeni Video Hizli SEO + Yardim)
+  // 3. ANDROID ARKA PLAN KORUMASI (Wake Lock)
   // =========================================================================
+  let wakeLock = null;
+  async function keepAwake() {
+    try {
+      if ("wakeLock" in navigator && !wakeLock) {
+        wakeLock = await navigator.wakeLock.request("screen");
+        wakeLock.addEventListener("release", () => { wakeLock = null; });
+      }
+    } catch (e) {}
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") keepAwake();
+  });
+
+  // =========================================================================
+  // 4. MERKEZI FETCH KALKANI:
+  //    - YouTube API: 95 karakter baslik + bos aciklama/karakter temizligi
+  //    - Gemini API: Uydurma yasagi SEO prompt + 503/Model Fallback + Auto-Retry
+  // =========================================================================
+  const origFetch = window.fetch;
+  const FALLBACK_MODELS = ["gemini-2.5-flash", "gemini-2.0-flash"];
+  const SEO_STRICT_RULE = "\n\n[KESIN SEO KURALLARI - UYULMASI ZORUNLU]:\n" +
+    "1. Basliklar KESINLIKLE en fazla 90 karakter olsun ve < veya > icermesin.\n" +
+    "2. Videoda acikca belirtilmeyen hicbir ayrintiyi UYDURMA. 'ayrintilariyla gosterdik', 'sunlari bunlari izleyeceksiniz', 'adim adim anlattik', 'detayli tarif' gibi kalip ve abartili cumleler KESINLIKLE KURMA.\n" +
+    "3. Detay verilmediyse sadece videonun konusuna uygun, dogal, samimi ve genel bir aciklama yaz.\n" +
+    "4. Etiketlerde YouTube'da gercekten cok aranan, yuksek erisimli ve guncel trend ifadeleri kullan.";
+
+  const cleanTitle = (t) => String(t || "").replace(/[<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 95);
+  const cleanDesc = (d, fb) => {
+    let txt = String(d || "").replace(/[<>]/g, "").trim();
+    if (!txt) txt = String(fb || "Video").replace(/[<>]/g, "").trim();
+    return txt;
+  };
+
+  window.fetch = async function(input, init) {
+    const rawUrl = typeof input === "string" ? input : (input && input.url ? input.url : "");
+    let modInit = init ? Object.assign({}, init) : undefined;
+
+    // (a) YouTube API Metadata Korumasi
+    if (rawUrl.includes("googleapis.com/youtube/v3/videos") && modInit && typeof modInit.body === "string") {
+      try {
+        const body = JSON.parse(modInit.body);
+        const mainTitle = (body.snippet && body.snippet.title) ? cleanTitle(body.snippet.title) : "";
+        const mainDesc  = (body.snippet && body.snippet.description) ? String(body.snippet.description) : "";
+        if (body.snippet && body.snippet.title) body.snippet.title = mainTitle;
+        if (body.localizations && typeof body.localizations === "object") {
+          for (const lang of Object.keys(body.localizations)) {
+            const loc = body.localizations[lang];
+            if (!loc) continue;
+            if (loc.title) loc.title = cleanTitle(loc.title);
+            loc.description = cleanDesc(loc.description, mainDesc || loc.title || mainTitle);
+          }
+        }
+        modInit.body = JSON.stringify(body);
+      } catch (e) {}
+      return origFetch.call(this, input, modInit);
+    }
+
+    // (b) Gemini API: Prompt Enjeksiyonu + Otomatik Tekrar + Model Fallback
+    if (rawUrl.includes("generativelanguage.googleapis.com")) {
+      keepAwake();
+      if (modInit && typeof modInit.body === "string") {
+        try {
+          const gBody = JSON.parse(modInit.body);
+          if (Array.isArray(gBody.contents) && gBody.contents.length > 0) {
+            const lastC = gBody.contents[gBody.contents.length - 1];
+            if (lastC && Array.isArray(lastC.parts) && lastC.parts.length > 0) {
+              const lastP = lastC.parts[lastC.parts.length - 1];
+              if (lastP && typeof lastP.text === "string" && !lastP.text.includes("[KESIN SEO KURALLARI")) {
+                lastP.text += SEO_STRICT_RULE;
+              }
+            }
+          }
+          modInit.body = JSON.stringify(gBody);
+        } catch (e) {}
+      }
+
+      const urlsToTry = [rawUrl];
+      FALLBACK_MODELS.forEach(m => {
+        const alt = rawUrl.replace(/\/models\/[^:?]+/, "/models/" + m);
+        if (!urlsToTry.includes(alt)) urlsToTry.push(alt);
+      });
+
+      let lastErr = null;
+      for (let uIdx = 0; uIdx < urlsToTry.length; uIdx++) {
+        const targetUrl = urlsToTry[uIdx];
+        for (let attempt = 1; attempt <= 2; attempt++) {
+          try {
+            const res = await origFetch.call(this, targetUrl, modInit);
+            if ((res.status === 503 || res.status === 429) && (attempt < 2 || uIdx < urlsToTry.length - 1)) {
+              showToast("Model yoğun, otomatik yedek deneniyor...");
+              await new Promise(r => setTimeout(r, 1800 * attempt));
+              continue;
+            }
+            return res;
+          } catch (err) {
+            lastErr = err;
+            await new Promise(r => setTimeout(r, 1500 * attempt));
+          }
+        }
+      }
+      throw lastErr;
+    }
+
+    return origFetch.call(this, input, init);
+  };
+
+  // =========================================================================
+  // 5. ARAYUZ OPTIMIZASYONU (WE TAKTIK BAR + DILLER + CANLI KARAKTER SAYACI)
+  // =========================================================================
+  function injectMasterLanguages() {
+    document.querySelectorAll("select").forEach(sel => {
+      const hasTr = Array.from(sel.options).some(o => o.value === "tr" || /türkçe/i.test(o.text));
+      const hasEn = Array.from(sel.options).some(o => o.value === "en" || /ingilizce|english/i.test(o.text));
+      if (hasTr || hasEn) {
+        window.EL_MASTER_LANGS.forEach(l => {
+          if (!Array.from(sel.options).some(o => o.value === l.code)) {
+            const opt = document.createElement("option");
+            opt.value = l.code; opt.textContent = l.name;
+            sel.appendChild(opt);
+          }
+        });
+      }
+    });
+  }
+
+  function attachCharCounter() {
+    document.querySelectorAll("input[type='text'], textarea").forEach(el => {
+      if (el.dataset.weCounter) return;
+      const ph = (el.placeholder || "").toLowerCase();
+      const id = (el.id || "").toLowerCase();
+      if (/başlık|title/.test(ph + id)) {
+        el.dataset.weCounter = "1";
+        const badge = document.createElement("div");
+        badge.style.cssText = "font-size:10px;text-align:right;color:#94a3b8;margin-top:2px;font-family:monospace;";
+        const update = () => {
+          const len = (el.value || "").length;
+          badge.textContent = `${len} / 95 karakter`;
+          badge.style.color = len > 95 ? "#ef4444" : (len > 80 ? "#f5b942" : "#22c55e");
+        };
+        el.addEventListener("input", update);
+        el.insertAdjacentElement("afterend", badge);
+        update();
+      }
+    });
+  }
+
   function mountWEBar() {
     if (document.getElementById("el-we-bar")) return;
     const bar = document.createElement("div");
     bar.id = "el-we-bar";
-    bar.style.cssText = "position:sticky;top:0;z-index:9999;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;background:linear-gradient(90deg,#0f1c2e,#192f4a);border-bottom:2px solid #f5b942;padding:6px 10px;font-family:monospace;font-size:12px;color:#fff;";
     bar.innerHTML = `
-      <div style="display:flex;gap:6px;align-items:center;">
-        <span style="background:#f5b942;color:#0f1c2e;font-weight:bold;padding:2px 6px;border-radius:3px;">WE TAKTİK</span>
-        <button id="we-btn-new" style="background:#1f7a4c;color:#fff;border:1px solid #35c47c;padding:3px 8px;border-radius:4px;cursor:pointer;">+ Yeni Video SEO</button>
-        <button id="we-btn-missing" style="background:#2b4c7e;color:#fff;border:1px solid #5d8fd9;padding:3px 8px;border-radius:4px;cursor:pointer;">Eksikleri Seç</button>
-        <button id="we-btn-guide" style="background:#4a3560;color:#fff;border:1px solid #9d75c7;padding:3px 8px;border-radius:4px;cursor:pointer;">Nasıl Kullanılır?</button>
-      </div>
-      <button id="we-btn-sound" style="background:#222;color:#f5b942;border:1px solid #f5b942;padding:3px 8px;border-radius:4px;cursor:pointer;">${soundOn ? "Ses: AÇIK" : "Ses: KAPALI"}</button>
+      <span class="we-pill we-brand">WE TAKTİK</span>
+      <button id="we-btn-new" class="we-pill we-new">+ Yeni Video</button>
+      <button id="we-btn-missing" class="we-pill we-miss">Eksikleri Seç</button>
+      <button id="we-btn-guide" class="we-pill we-help">Rehber</button>
+      <button id="we-btn-sound" class="we-pill we-sfx">${soundOn ? "Ses: AÇIK" : "Ses: KAPALI"}</button>
     `;
     document.body.prepend(bar);
 
@@ -1064,6 +1145,7 @@ window.addEventListener("DOMContentLoaded", () => {
       localStorage.setItem("el_we_sound", soundOn ? "on" : "off");
       document.getElementById("we-btn-sound").textContent = soundOn ? "Ses: AÇIK" : "Ses: KAPALI";
       if (soundOn) playWESound("ok");
+      showToast(soundOn ? "Menü sesleri açıldı" : "Menü sesleri kapatıldı");
     };
 
     document.getElementById("we-btn-missing").onclick = () => {
@@ -1078,7 +1160,7 @@ window.addEventListener("DOMContentLoaded", () => {
           count++;
         }
       });
-      alert(count > 0 ? (count + " eksik video otomatik seçildi!") : "Listede eksik video görünmüyor. Tümünde Hashtag OK var.");
+      showToast(count > 0 ? `${count} eksik video seçildi!` : "Eksik video görünmüyor (Tümü OK).");
     };
 
     document.getElementById("we-btn-new").onclick = () => {
@@ -1089,22 +1171,30 @@ window.addEventListener("DOMContentLoaded", () => {
         titleInput.scrollIntoView({ behavior: "smooth", block: "center" });
         titleInput.focus();
       }
-      alert("Yeni Video SEO Modu:\n1. Videonun ham konusunu Manuel Başlık kutusuna yaz.\n2. 'SEO ÜRET' butonuna bas.\n3. 'KANALA UYGULA' ile kaydet.\n4. Diller sekmesinden 20 dile çevir.");
+      showToast("Yeni Video Modu: Konuyu yaz -> SEO ÜRET -> KANALA UYGULA");
     };
 
     document.getElementById("we-btn-guide").onclick = () => {
       alert(
-        "WINNING ELEVEN HIZLI REHBER:\n" +
-        "• Tek Video: Listeden 1 video işaretle -> SEO ÜRET -> KANALA UYGULA.\n" +
-        "• Toplu İşlem: 'Eksikleri Seç' veya 'TÜMÜNÜ SEÇ' -> TÜMÜNÜ OPTİMİZE ET.\n" +
-        "• Çoklu Dil: Alt menü 'Diller' -> Tüm videolara ekle (otomatik 95 karakter sınırı + doğal açıklama).\n" +
-        "• Yeni Video: Üstteki '+ Yeni Video SEO' butonuna bas."
+        "ENCHANTED LOOPS — HIZLI TAKTİK REHBER:\n\n" +
+        "• Tek Video SEO: 1 video işaretle → SEO ÜRET → KANALA UYGULA\n" +
+        "• Eksikleri Tamamla: 'Eksikleri Seç' → TÜMÜNÜ OPTİMİZE ET\n" +
+        "• Yeni Video: '+ Yeni Video' → konuyu yaz → SEO üret → Diller sekmesi\n" +
+        "• Çoklu Dil: Alt menü 'Diller' → TÜM VİDEOLARA EKLE\n" +
+        "• Otomatik Korumalar: 95 karakter sınırı, uydurma yok kuralı, 503 yedek model ve Android Wake Lock arka planda aktiftir."
       );
     };
   }
 
-  window.addEventListener("DOMContentLoaded", mountWEBar);
-  if (document.readyState !== "loading") mountWEBar();
+  function initAll() {
+    mountWEBar();
+    injectMasterLanguages();
+    attachCharCounter();
+    keepAwake();
+  }
+
+  window.addEventListener("DOMContentLoaded", initAll);
+  if (document.readyState !== "loading") initAll();
 })();
 </script>
 </body>
