@@ -129,121 +129,138 @@
     .tab { flex: 0 0 auto; font-size: 11px; padding: 10px 11px; }
   }
 </style>
-<style id="el-v3-css">
+<style id="el-v4-css">
   :root {
-    --we-bg: #08121d;
-    --we-panel: #102135;
-    --we-row: #172e48;
-    --we-gold: #f5b942;
-    --we-green: #22c55e;
-    --we-blue: #3b82f6;
-    --we-red: #ef4444;
-    --we-border: #2f5580;
-    --we-text: #f1f5f9;
-    --we-muted: #94a3b8;
+    --st-bg: #0c121b;
+    --st-surface: #141e2c;
+    --st-row: #1a2638;
+    --st-row-hover: #253a57;
+    --st-accent: #f5b942;
+    --st-blue: #3b82f6;
+    --st-green: #22c55e;
+    --st-red: #ef4444;
+    --st-border: #2c415e;
+    --st-text: #f1f5f9;
+    --st-muted: #94a3b8;
   }
-  #el-v3-bar {
+  #el-v4-bar {
     position: sticky; top: 0; z-index: 9990;
     display: flex; align-items: center; justify-content: space-between;
     flex-wrap: nowrap; gap: 5px;
-    background: linear-gradient(90deg, #071019, #10243a 55%, #071019);
-    border-bottom: 2px solid var(--we-gold);
-    padding: 5px 7px; height: 42px; box-sizing: border-box;
+    background: linear-gradient(180deg, #1b283b, #101824);
+    border-bottom: 1.5px solid var(--st-border);
+    padding: 5px 8px; height: 42px; box-sizing: border-box;
     font-family: system-ui, -apple-system, sans-serif;
-    box-shadow: 0 3px 12px rgba(0,0,0,0.5);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.45);
   }
-  .v3-left, .v3-right { display: flex; align-items: center; gap: 4px; overflow: hidden; }
-  .v3-btn {
+  .st-left, .st-right { display: flex; align-items: center; gap: 4px; overflow: hidden; }
+  .st-btn {
     white-space: nowrap; flex-shrink: 0;
-    font-size: 11px; font-weight: 800; letter-spacing: 0.2px;
-    padding: 5px 8px; border-radius: 6px; border: 1px solid var(--we-border);
-    background: var(--we-row); color: var(--we-text); cursor: pointer;
+    font-size: 11px; font-weight: 700;
+    padding: 5px 9px; border-radius: 5px; border: 1px solid var(--st-border);
+    background: var(--st-row); color: var(--st-text); cursor: pointer;
   }
-  .v3-btn:active { transform: scale(0.95); }
-  .v3-brand { background: var(--we-gold); color: #08121d; border-color: #ffe08a; }
-  .v3-team-pill {
+  .st-btn:active { transform: scale(0.96); }
+  .st-menu-btn {
+    background: linear-gradient(180deg, #2b4e7d, #1d3659);
+    border-color: #60a5fa; color: #fff;
+  }
+  .st-ch-pill {
     white-space: nowrap; font-size: 10px; font-weight: 800;
-    padding: 4px 7px; border-radius: 6px; cursor: pointer;
+    padding: 4px 7px; border-radius: 5px; cursor: pointer;
     border: 1px solid transparent;
   }
-  .v3-team-leyla { background: #14532d; color: #bbf7d0; border-color: #22c55e; }
-  .v3-team-ench  { background: #1e3a8a; color: #bfdbfe; border-color: #60a5fa; }
-  .v3-pill {
+  .st-ch-leyla { background: #14532d; color: #bbf7d0; border-color: #22c55e; }
+  .st-ch-ench  { background: #1e3a8a; color: #bfdbfe; border-color: #60a5fa; }
+  .st-pill {
     white-space: nowrap; font-size: 10px; font-weight: 700;
     padding: 4px 6px; border-radius: 999px;
-    background: #0d1b2a; border: 1px solid var(--we-border); color: #cbd5e1;
+    background: #0d1520; border: 1px solid var(--st-border); color: #cbd5e1;
     display: inline-flex; align-items: center; gap: 3px;
   }
-  #el-v3-toast {
+  #el-v4-toast {
     position: fixed; left: 10px; right: 10px; bottom: 72px; z-index: 9999;
-    background: rgba(8, 18, 29, 0.96); color: var(--we-text);
-    border: 1.5px solid var(--we-gold); border-radius: 8px;
+    background: rgba(16, 24, 36, 0.97); color: var(--st-text);
+    border: 1.5px solid #60a5fa; border-radius: 7px;
     padding: 8px 12px; font-size: 12px; font-weight: 600;
     box-shadow: 0 6px 20px rgba(0,0,0,0.6);
     opacity: 0; pointer-events: none; transition: opacity 0.18s ease;
     text-align: center;
   }
-  #el-v3-toast.show { opacity: 1; }
-  #el-v3-toast.err { border-color: var(--we-red); background: rgba(45, 10, 14, 0.96); }
-  #el-v3-modal {
+  #el-v4-toast.show { opacity: 1; }
+  #el-v4-toast.err { border-color: var(--st-red); background: rgba(45, 10, 14, 0.97); }
+  #el-v4-modal {
     position: fixed; inset: 0; z-index: 9995;
-    background: rgba(4, 9, 15, 0.93); backdrop-filter: blur(4px);
+    background: rgba(8, 13, 20, 0.94); backdrop-filter: blur(4px);
     display: none; flex-direction: column;
-    font-family: system-ui, -apple-system, sans-serif; color: var(--we-text);
+    font-family: system-ui, -apple-system, sans-serif; color: var(--st-text);
   }
-  #el-v3-modal.open { display: flex; }
-  .we-head {
+  #el-v4-modal.open { display: flex; }
+  .st-head {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 10px 12px; background: linear-gradient(90deg, #0b1828, #1a3554);
-    border-bottom: 2px solid var(--we-gold);
+    padding: 10px 12px;
+    background: linear-gradient(180deg, #1e2f47, #131f30);
+    border-bottom: 1.5px solid var(--st-border);
   }
-  .we-head-title { font-weight: 900; font-size: 13px; color: var(--we-gold); letter-spacing: 0.4px; }
-  .we-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
-  .we-pitch {
-    background: repeating-linear-gradient(90deg, #124829 0px, #124829 22px, #165632 22px, #165632 44px);
-    border: 2px solid #cbd5e1; border-radius: 8px; padding: 10px;
+  .st-head-title { font-weight: 800; font-size: 14px; color: #f8fafc; letter-spacing: 0.2px; }
+  .st-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .st-summary {
+    background: var(--st-surface);
+    border: 1px solid var(--st-border); border-radius: 6px; padding: 8px;
     display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center;
-    box-shadow: inset 0 0 18px rgba(0,0,0,0.45);
   }
-  .we-pitch.ench-mode {
-    background: repeating-linear-gradient(90deg, #102a54 0px, #102a54 22px, #15356a 22px, #15356a 44px);
+  .st-stat { background: #0e1622; border-radius: 5px; padding: 7px 4px; border: 1px solid #24354d; }
+  .st-stat b { display: block; font-size: 16px; color: #fff; font-variant-numeric: tabular-nums; }
+  .st-stat span { font-size: 10px; color: var(--st-muted); }
+  .st-mode-line {
+    font-size: 11px; text-align: center; font-weight: 700;
+    padding: 5px 8px; border-radius: 5px; border: 1px solid var(--st-border);
+    background: #101b2b;
   }
-  .we-stat { background: rgba(0,0,0,0.52); border-radius: 6px; padding: 6px 4px; border: 1px solid rgba(255,255,255,0.22); }
-  .we-stat b { display: block; font-size: 15px; color: #fff; }
-  .we-stat span { font-size: 10px; color: #e2e8f0; text-transform: uppercase; }
-  .we-menu { display: flex; flex-direction: column; gap: 6px; }
-  .we-item {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 11px 12px; border-radius: 7px; cursor: pointer;
-    background: linear-gradient(90deg, #162a42, #0f1f33);
-    border: 1px solid #355a85; border-left: 5px solid var(--we-gold);
-    color: #fff; font-weight: 700; font-size: 13px; text-align: left;
+  .st-menu-list {
+    display: flex; flex-direction: column;
+    border: 1px solid var(--st-border); border-radius: 6px; overflow: hidden;
+    background: var(--st-surface);
   }
-  .we-item small { display: block; font-weight: 400; font-size: 11px; color: var(--we-muted); margin-top: 2px; }
-  .we-item:hover, .we-item:active { background: linear-gradient(90deg, #244a75, #183454); border-color: var(--we-gold); }
-  .we-subcard {
-    background: var(--we-panel); border: 1px solid var(--we-border);
-    border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 8px;
+  .st-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 12px 12px; cursor: pointer; text-align: left;
+    background: linear-gradient(180deg, #1a2638, #152030);
+    border: none; border-bottom: 1px solid #24364f;
+    color: #f1f5f9; font-weight: 700; font-size: 13px;
+    transition: background 0.1s ease;
   }
-  .we-input, .we-textarea, .we-select {
-    width: 100%; box-sizing: border-box; background: #08131f; color: #fff;
-    border: 1px solid #3a608a; border-radius: 6px; padding: 8px; font-size: 12px;
+  .st-row:last-child { border-bottom: none; }
+  .st-row:hover, .st-row:active, .st-row:focus {
+    background: linear-gradient(90deg, #274a78, #1c3557);
+    box-shadow: inset 4px 0 0 #60a5fa;
+    outline: none;
   }
-  .we-textarea { min-height: 70px; resize: vertical; font-family: inherit; }
-  .we-preset-bar { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin: 6px 0; }
-  .we-preset {
-    font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 6px;
-    background: #172e48; color: #e2e8f0; border: 1px solid #3c6593; cursor: pointer;
+  .st-row small { display: block; font-weight: 400; font-size: 11px; color: var(--st-muted); margin-top: 2px; }
+  .st-row-arrow { color: #93c5fd; font-size: 12px; flex-shrink: 0; }
+  .st-subcard {
+    background: var(--st-surface); border: 1px solid var(--st-border);
+    border-radius: 6px; padding: 10px; display: flex; flex-direction: column; gap: 8px;
   }
-  .we-preset:active { background: var(--we-gold); color: #08121d; }
-  .we-mode-tag {
+  .st-input, .st-textarea, .st-select {
+    width: 100%; box-sizing: border-box; background: #0b121c; color: #fff;
+    border: 1px solid #355073; border-radius: 5px; padding: 8px; font-size: 12px;
+  }
+  .st-textarea { min-height: 70px; resize: vertical; font-family: inherit; }
+  .st-preset-bar { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin: 6px 0; }
+  .st-preset {
+    font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 5px;
+    background: var(--st-row); color: #e2e8f0; border: 1px solid #355073; cursor: pointer;
+  }
+  .st-preset:active { background: #274a78; border-color: #60a5fa; }
+  .st-mode-tag {
     font-size: 10px; font-weight: 700; padding: 3px 6px; border-radius: 5px;
     color: #bfdbfe; background: rgba(30, 58, 138, 0.55); border: 1px solid #3b82f6;
   }
-  .we-mode-tag.leyla { color: #bbf7d0; background: rgba(20, 83, 45, 0.55); border-color: #22c55e; }
-  .el-v3-hidden { display: none !important; }
-  .el-v3-pulse { outline: 3px solid var(--we-gold) !important; animation: elV3Pulse 1s infinite; }
-  @keyframes elV3Pulse { 50% { outline-color: var(--we-red); } }
+  .st-mode-tag.leyla { color: #bbf7d0; background: rgba(20, 83, 45, 0.55); border-color: #22c55e; }
+  .el-v4-hidden { display: none !important; }
+  .el-v4-pulse { outline: 3px solid var(--st-accent) !important; animation: elV4Pulse 1s infinite; }
+  @keyframes elV4Pulse { 50% { outline-color: var(--st-red); } }
 </style>
 </head>
 <body>
@@ -969,16 +986,16 @@ window.addEventListener("DOMContentLoaded", () => {
   });
 })();
 </script>
-<script id="el-v3-core">
+<script id="el-v4-core">
 (function() {
-  if (window.__EL_V3_LOADED) return;
-  window.__EL_V3_LOADED = true;
+  if (window.__EL_V4_LOADED) return;
+  window.__EL_V4_LOADED = true;
 
   // =========================================================================
-  // 1. SABITLER: DIL HAVUZU + TAKIM BAZLI AYRI KURALLAR
+  // 1. DİL HAVUZU + KANAL BAZLI AYRI KURALLAR
   // =========================================================================
   const LANG_DEFS = [
-    // Sadece Leyla (Turk Dunyasi + Arap/MENA)
+    // Sadece Leyla ERGIN (Turk Dunyasi + Arap/MENA)
     { code: "tr", name: "Türkçe", grp: "turk", leylaOnly: true },
     { code: "az", name: "Azerbaycan", grp: "turk", leylaOnly: true },
     { code: "kk", name: "Kazakça", grp: "turk", leylaOnly: true },
@@ -1018,7 +1035,6 @@ window.addEventListener("DOMContentLoaded", () => {
     "gemini-2.5-pro": "gemini-3.8-flash"
   };
 
-  // --- 2. TAKIM: LEYLA ERGİN (Sadece Köy Hayatı / Türk + Arap / Uydurma Yok) ---
   const LEYLA_SYSTEM_RULE = [
     "Sen @leylaergin_official (Leyla ERGİN) Türkçe YouTube kanalının SEO ve çok dilli yerelleştirme uzmanısın. Aşağıdaki kurallar ZORUNLUDUR:",
     "1. Başlık en fazla 90 karakter olmalı, < veya > karakteri içermemeli; ana konu kelimesi ilk 40-50 karakterde doğal geçmeli.",
@@ -1029,7 +1045,6 @@ window.addEventListener("DOMContentLoaded", () => {
     "6. Çevirilerde (Azerbaycan Türkçesi, Kazakça, Özbekçe, Kırgızca, Arapça/MENA ve yüksek RPM ülkeleri dahil) hedef dilde doğal, akıcı ve abartısız başlık üret."
   ].join("\n");
 
-  // --- 1. TAKIM: ENCHANTED LOOPS (PC Enchanted Studio / enchanted_muzik.py Standardı) ---
   const ENCHANTED_SYSTEM_RULE = [
     "You are the YouTube SEO assistant for the 'Enchanted Loops' channel, matching the desktop Enchanted Studio / enchanted_muzik.py automation standards.",
     "1. Primary language is natural US English (en-US). Keep titles <= 90 characters, NO < or > characters, clear ambience + mood/scene keywords in the first 50 chars (include duration like '30 Min' or '1 Hour' ONLY if present in input).",
@@ -1041,8 +1056,8 @@ window.addEventListener("DOMContentLoaded", () => {
   ].join("\n");
 
   const STATE = {
-    team: localStorage.getItem("el_v3_team") || "leyla",
-    overrideTeam: null,
+    channel: localStorage.getItem("el_v3_team") || "leyla",
+    overrideChannel: null,
     showAllLangsOnEnchanted: false,
     soundOn: localStorage.getItem("el_we_sound") !== "off",
     tokenIssuedAt: Number(localStorage.getItem("el_v2_token_ts") || 0),
@@ -1063,8 +1078,41 @@ window.addEventListener("DOMContentLoaded", () => {
     ));
   }
 
+  // Sayfadaki eski dekoratif terimleri (buton olaylarina dokunmadan) sade Turkceye cevir
+  const LABEL_MAP = [
+    ["WE RETRO", "STÜDYO"],
+    ["KADRO / VİDEO SEÇİMİ", "VİDEO SEÇİMİ"],
+    ["1. TAKIM: ENCHANTED", "📺 ENCHANTED LOOPS"],
+    ["2. TAKIM: LEYLA", "🌱 LEYLA ERGİN"],
+    ["Tek ekran Winning Eleven Retro Stüdyo aktif.", "Stüdyo paneli aktif."],
+    ["Aktif kanal: 1. Takım (Enchanted)", "Aktif kanal: Enchanted Loops"],
+    ["Aktif kanal: 2. Takım (Leyla)", "Aktif kanal: Leyla ERGİN"],
+    ["Kaydedildi (Takım 1).", "Kaydedildi (Enchanted)."],
+    ["Kaydedildi (Takım 2).", "Kaydedildi (Leyla)."]
+  ];
+  function cleanLegacyLabels() {
+    try {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        const p = node.parentElement;
+        if (!p) continue;
+        const tag = p.tagName;
+        if (tag === "SCRIPT" || tag === "STYLE" || tag === "TEXTAREA" || tag === "INPUT" || tag === "OPTION") continue;
+        if (p.closest("#el-v4-bar, #el-v4-modal")) continue;
+        let v = node.nodeValue;
+        if (!v || v.length > 250) continue;
+        let changed = false;
+        for (const [from, to] of LABEL_MAP) {
+          if (v.includes(from)) { v = v.split(from).join(to); changed = true; }
+        }
+        if (changed) node.nodeValue = v;
+      }
+    } catch (e) {}
+  }
+
   // =========================================================================
-  // 2. GÜVENLİ UTF-16 / UTF-8 / TAGS + CC BY 4.0 / TIMESTAMP KORUYUCU
+  // 2. UTF-16 / UTF-8 / ETİKET + CC BY 4.0 / ZAMAN DAMGASI KORUYUCU
   // =========================================================================
   const utf8Enc = new TextEncoder();
 
@@ -1077,7 +1125,7 @@ window.addEventListener("DOMContentLoaded", () => {
         const n = i + 1 < s.length ? s.charCodeAt(i + 1) : 0;
         if (n >= 0xDC00 && n <= 0xDFFF) { out += s[i] + s[i + 1]; i++; }
       } else if (c >= 0xDC00 && c <= 0xDFFF) {
-        // drop orphan surrogate
+        // bozuk surrogate atla
       } else if (c === 0x09 || c === 0x0A || c === 0x0D || c >= 0x20) {
         out += s[i];
       }
@@ -1136,7 +1184,6 @@ window.addEventListener("DOMContentLoaded", () => {
     return out;
   }
 
-  // PC enchanted_muzik.py: CC BY 4.0 / Incompetech / Zaman Damgasi koruma
   function extractEnchantedProtectedBlocks(oldDesc) {
     const lines = String(oldDesc || "").split(/\r?\n/);
     const tsLines = [];
@@ -1150,23 +1197,12 @@ window.addEventListener("DOMContentLoaded", () => {
     for (let i = 0; i < lines.length; i++) {
       const ln = lines[i];
       const tr = ln.trim();
-      if (tsRe.test(tr)) {
-        tsLines.push(ln);
-        continue;
-      }
-      if (attrStartRe.test(tr)) {
-        inAttr = true;
-        attrLines.push(ln);
-        continue;
-      }
+      if (tsRe.test(tr)) { tsLines.push(ln); continue; }
+      if (attrStartRe.test(tr)) { inAttr = true; attrLines.push(ln); continue; }
       if (inAttr) {
-        if (!tr) {
-          inAttr = false;
-        } else if (attrContRe.test(tr) || attrLines.length < 10) {
-          attrLines.push(ln);
-        } else {
-          inAttr = false;
-        }
+        if (!tr) inAttr = false;
+        else if (attrContRe.test(tr) || attrLines.length < 10) attrLines.push(ln);
+        else inAttr = false;
       }
     }
     return {
@@ -1179,13 +1215,8 @@ window.addEventListener("DOMContentLoaded", () => {
     let body = stripBadChars(newDesc).replace(/[<>]/g, "").trim();
     const { tsBlock, attrBlock } = extractEnchantedProtectedBlocks(oldDesc);
     const additions = [];
-
-    if (tsBlock && !/\b0?0:00\b/.test(body)) {
-      additions.push("Tracklist:\n" + tsBlock);
-    }
-    if (attrBlock && !/incompetech\.com|kevin\s*macleod/i.test(body)) {
-      additions.push(attrBlock);
-    }
+    if (tsBlock && !/\b0?0:00\b/.test(body)) additions.push("Tracklist:\n" + tsBlock);
+    if (attrBlock && !/incompetech\.com|kevin\s*macleod/i.test(body)) additions.push(attrBlock);
     if (!additions.length) return safeDesc(body, oldDesc, 4900);
 
     const footer = additions.join("\n\n");
@@ -1196,7 +1227,7 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 
   // =========================================================================
-  // 3. AKTİF TAKIM TESPİTİ (1. Enchanted vs 2. Leyla)
+  // 3. AKTİF KANAL TESPİTİ (Enchanted Loops vs Leyla ERGİN)
   // =========================================================================
   function isGoldBg(el) {
     try {
@@ -1207,49 +1238,49 @@ window.addEventListener("DOMContentLoaded", () => {
     } catch (e) { return false; }
   }
 
-  function findTeamButtons() {
-    const btns = Array.from(document.querySelectorAll("button"));
-    const ench = btns.find(b => /1\.\s*tak[iı]m.*enchanted/i.test(b.textContent || "") || (/enchanted/i.test(b.textContent || "") && (b.textContent || "").length < 32));
-    const leyla = btns.find(b => /2\.\s*tak[iı]m.*leyla/i.test(b.textContent || "") || (/leyla/i.test(b.textContent || "") && (b.textContent || "").length < 32));
+  function findChannelButtons() {
+    const btns = Array.from(document.querySelectorAll("button")).filter(b => !b.closest("#el-v4-bar, #el-v4-modal"));
+    const ench = btns.find(b => /enchanted/i.test(b.textContent || "") && (b.textContent || "").length < 32);
+    const leyla = btns.find(b => /leyla/i.test(b.textContent || "") && (b.textContent || "").length < 32);
     return { ench, leyla };
   }
 
-  function detectTeamFromDOM() {
-    const { ench, leyla } = findTeamButtons();
+  function detectChannelFromDOM() {
+    const { ench, leyla } = findChannelButtons();
     if (ench && isGoldBg(ench) && !(leyla && isGoldBg(leyla))) return "enchanted";
     if (leyla && isGoldBg(leyla) && !(ench && isGoldBg(ench))) return "leyla";
     if (ench && /active|selected/i.test(ench.className || "")) return "enchanted";
     if (leyla && /active|selected/i.test(leyla.className || "")) return "leyla";
-    return STATE.team;
+    return STATE.channel;
   }
 
-  function getActiveTeam() {
-    return STATE.overrideTeam || detectTeamFromDOM() || STATE.team || "leyla";
+  function getActiveChannel() {
+    return STATE.overrideChannel || detectChannelFromDOM() || STATE.channel || "leyla";
   }
 
-  function getActiveTeamLang() {
-    return getActiveTeam() === "enchanted" ? "en" : "tr";
+  function getActiveDefaultLang() {
+    return getActiveChannel() === "enchanted" ? "en" : "tr";
   }
 
-  function setTeam(team, fromClick) {
-    if (team !== "enchanted" && team !== "leyla") return;
-    if (STATE.team !== team || fromClick) {
-      STATE.team = team;
-      localStorage.setItem("el_v3_team", team);
+  function setChannel(ch, fromClick) {
+    if (ch !== "enchanted" && ch !== "leyla") return;
+    if (STATE.channel !== ch || fromClick) {
+      STATE.channel = ch;
+      localStorage.setItem("el_v3_team", ch);
       updateBarStatus();
       refreshLangUI(true);
     }
   }
 
   // =========================================================================
-  // 4. TOAST + SES + ANDROID KEEP-ALIVE
+  // 4. BİLDİRİM + KISA MENÜ SESLERİ + ANDROID ARKA PLAN KORUMASI
   // =========================================================================
   let toastTimer = null;
   function showToast(msg, isErr) {
-    let t = document.getElementById("el-v3-toast");
+    let t = document.getElementById("el-v4-toast");
     if (!t) {
       t = document.createElement("div");
-      t.id = "el-v3-toast";
+      t.id = "el-v4-toast";
       document.body.appendChild(t);
     }
     t.textContent = msg;
@@ -1277,9 +1308,7 @@ window.addEventListener("DOMContentLoaded", () => {
     if (!STATE.silentAudio) {
       try {
         const a = document.createElement("audio");
-        a.loop = true;
-        a.volume = 0.001;
-        a.setAttribute("playsinline", "");
+        a.loop = true; a.volume = 0.001; a.setAttribute("playsinline", "");
         a.src = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
         a.play().then(() => { STATE.silentAudio = a; updateBarStatus(); }).catch(() => {});
       } catch (e) {}
@@ -1342,12 +1371,14 @@ window.addEventListener("DOMContentLoaded", () => {
     const btn = e.target.closest("button, select, input[type='checkbox']");
     if (!btn) return;
     const raw = (btn.textContent || "");
-    if (/1\.\s*tak[iı]m.*enchanted/i.test(raw)) {
-      setTimeout(() => setTeam("enchanted", true), 60);
-      showToast("Mod: Enchanted Loops (PC / US English)");
-    } else if (/2\.\s*tak[iı]m.*leyla/i.test(raw)) {
-      setTimeout(() => setTeam("leyla", true), 60);
-      showToast("Mod: Leyla ERGİN (TR / Türk + Arap)");
+    if (!btn.closest("#el-v4-bar, #el-v4-modal") && raw.length < 32) {
+      if (/enchanted/i.test(raw)) {
+        setTimeout(() => setChannel("enchanted", true), 60);
+        showToast("Kanal: Enchanted Loops (PC / US English)");
+      } else if (/leyla/i.test(raw)) {
+        setTimeout(() => setChannel("leyla", true), 60);
+        showToast("Kanal: Leyla ERGİN (TR / Türk + Arap)");
+      }
     }
     if (btn.dataset.noSfx) return;
     const txt = raw.toLowerCase();
@@ -1357,7 +1388,7 @@ window.addEventListener("DOMContentLoaded", () => {
   }, true);
 
   // =========================================================================
-  // 5. SNAPSHOT (STOCK) + KEY / TOKEN / MODEL YARDIMCILARI
+  // 5. YEDEKLEME + KEY / TOKEN / MODEL YARDIMCILARI
   // =========================================================================
   function loadSnapshots() {
     try { return JSON.parse(localStorage.getItem("el_v2_snapshots") || "[]"); } catch (e) { return []; }
@@ -1373,8 +1404,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
   function getStoredAuthHeader() {
     if (STATE.lastAuthHeader) return STATE.lastAuthHeader;
-    const inputs = document.querySelectorAll("input");
-    for (const inp of inputs) {
+    for (const inp of document.querySelectorAll("input")) {
       const lbl = ((inp.previousElementSibling ? inp.previousElementSibling.textContent : "") + " " + (inp.placeholder || "")).toLowerCase();
       if (/youtube.*token|bearer/.test(lbl) && inp.value && inp.value.trim().length > 20) {
         return "Bearer " + inp.value.trim().replace(/^Bearer\s+/i, "");
@@ -1385,8 +1415,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
   function getStoredGeminiKey() {
     if (STATE.lastGeminiKey) return STATE.lastGeminiKey;
-    const inputs = document.querySelectorAll("input");
-    for (const inp of inputs) {
+    for (const inp of document.querySelectorAll("input")) {
       const lbl = ((inp.previousElementSibling ? inp.previousElementSibling.textContent : "") + " " + (inp.placeholder || "")).toLowerCase();
       if (/gemini.*key|api.*key/.test(lbl) && inp.value && inp.value.trim().length > 15) {
         return inp.value.trim();
@@ -1396,8 +1425,7 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 
   function getModelInput() {
-    const inputs = document.querySelectorAll("input");
-    for (const inp of inputs) {
+    for (const inp of document.querySelectorAll("input")) {
       const val = (inp.value || "").toLowerCase();
       const lbl = ((inp.previousElementSibling ? inp.previousElementSibling.textContent : "") + " " + (inp.placeholder || "")).toLowerCase();
       if (/gemini model/.test(lbl) || /^gemini-/.test(val)) return inp;
@@ -1417,7 +1445,7 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 
   // =========================================================================
-  // 6. MERKEZİ FETCH KALKANI (TAKIM İZOLASYONLU!)
+  // 6. MERKEZİ FETCH KALKANI (YouTube v3 + Gemini Fallback + Kanal İzolasyonu)
   // =========================================================================
   const origFetch = window.fetch;
 
@@ -1472,15 +1500,14 @@ window.addEventListener("DOMContentLoaded", () => {
     return null;
   }
 
-  function filterLocalizations(locs, validSet, mainTitle, mainDesc, team) {
+  function filterLocalizations(locs, validSet, mainTitle, mainDesc, ch) {
     if (!locs || typeof locs !== "object") return locs;
     const out = {};
     for (const rawKey of Object.keys(locs)) {
       const loc = locs[rawKey];
       if (!loc) continue;
       const base = rawKey.toLowerCase().split("-")[0];
-      // Enchanted Loops PC modunda, kullanici acikca acmadikca Leyla'ya ozel dilleri (tr/az/kk/uz/ky/ar) gonderme
-      if (team === "enchanted" && !STATE.showAllLangsOnEnchanted && LEYLA_ONLY_CODES.has(base)) continue;
+      if (ch === "enchanted" && !STATE.showAllLangsOnEnchanted && LEYLA_ONLY_CODES.has(base)) continue;
       if (validSet && !validSet.has(rawKey) && !validSet.has(base)) continue;
       const cleanT = safeTitle(loc.title || mainTitle, 95);
       const cleanD = safeDesc(loc.description, mainDesc || cleanT, 4900);
@@ -1499,8 +1526,8 @@ window.addEventListener("DOMContentLoaded", () => {
       showToast("Oturum süresi doldu! 'GOOGLE İLE BAĞLAN' butonuna basın.", true);
       const connBtn = Array.from(document.querySelectorAll("button")).find(b => /google ile bağlan|bağlan/i.test(b.textContent || ""));
       if (connBtn) {
-        connBtn.classList.add("el-v3-pulse");
-        setTimeout(() => connBtn.classList.remove("el-v3-pulse"), 9000);
+        connBtn.classList.add("el-v4-pulse");
+        setTimeout(() => connBtn.classList.remove("el-v4-pulse"), 9000);
       }
     }
   }
@@ -1509,8 +1536,8 @@ window.addEventListener("DOMContentLoaded", () => {
     const rawUrl = typeof input === "string" ? input : (input && input.url ? input.url : "");
     const method = ((init && init.method) || (input instanceof Request ? input.method : "GET")).toUpperCase();
     const hdrs = extractHeadersObj(input, init);
-    const team = getActiveTeam();
-    const defLangFallback = team === "enchanted" ? "en" : "tr";
+    const ch = getActiveChannel();
+    const defLangFallback = ch === "enchanted" ? "en" : "tr";
 
     const authVal = hdrs.Authorization || hdrs.authorization || "";
     if (/^Bearer\s+\S+/i.test(authVal) && rawUrl.includes("googleapis.com/youtube")) {
@@ -1534,7 +1561,6 @@ window.addEventListener("DOMContentLoaded", () => {
       try { bodyStr = await input.clone().text(); } catch (e) {}
     }
 
-    // ---- (A) YOUTUBE DATA API v3 ----
     if (rawUrl.includes("googleapis.com/youtube/v3/videos") && (method === "PUT" || method === "POST") && bodyStr) {
       let body;
       try { body = JSON.parse(bodyStr); } catch (e) { body = null; }
@@ -1552,7 +1578,7 @@ window.addEventListener("DOMContentLoaded", () => {
             if (prevVideo && prevVideo.snippet) {
               saveSnapshot({
                 id: body.id,
-                team,
+                team: ch,
                 ts: Date.now(),
                 title: prevVideo.snippet.title || "",
                 description: prevVideo.snippet.description || "",
@@ -1569,8 +1595,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
         if (body.snippet && typeof body.snippet === "object") {
           body.snippet.title = safeTitle(body.snippet.title || mainTitle, 95);
-          // Enchanted Loops PC modunda Kevin MacLeod CC BY 4.0 atif ve zaman damgalarini KORU!
-          if (team === "enchanted") {
+          if (ch === "enchanted") {
             body.snippet.description = mergeEnchantedDesc(body.snippet.description || mainDesc, mainDesc);
             if (/\bno\s+music\b|\bwithout\s+music\b|\bmüziksiz\b/i.test(body.snippet.title + " " + body.snippet.description)) {
               showToast("Uyarı: Enchanted Loops metninde 'no music' tespit edildi!", true);
@@ -1590,7 +1615,7 @@ window.addEventListener("DOMContentLoaded", () => {
         }
 
         if (body.localizations && typeof body.localizations === "object") {
-          body.localizations = filterLocalizations(body.localizations, validSet, mainTitle, mainDesc, team);
+          body.localizations = filterLocalizations(body.localizations, validSet, mainTitle, mainDesc, ch);
         }
 
         let targetUrl = rawUrl;
@@ -1630,7 +1655,7 @@ window.addEventListener("DOMContentLoaded", () => {
                 categoryId: (body.snippet && body.snippet.categoryId) || prevVideo.snippet.categoryId || "22",
                 defaultLanguage: defLangFallback
               },
-              localizations: filterLocalizations(body.localizations, validSet, prevVideo.snippet.title, prevVideo.snippet.description, team)
+              localizations: filterLocalizations(body.localizations, validSet, prevVideo.snippet.title, prevVideo.snippet.description, ch)
             };
             if (prevVideo.snippet.tags) fixed.snippet.tags = safeTags(prevVideo.snippet.tags);
             const retryUrl = targetUrl.replace(/([?&]part=)[^&]+/, "$1snippet,localizations");
@@ -1644,10 +1669,9 @@ window.addEventListener("DOMContentLoaded", () => {
       }
     }
 
-    // ---- (B) GEMINI API: Takıma Göre Ayrı systemInstruction + Fallback ----
     if (rawUrl.includes("generativelanguage.googleapis.com") && method === "POST" && bodyStr) {
       unlockAudioAndKeepAlive();
-      const activeRule = team === "enchanted" ? ENCHANTED_SYSTEM_RULE : LEYLA_SYSTEM_RULE;
+      const activeRule = ch === "enchanted" ? ENCHANTED_SYSTEM_RULE : LEYLA_SYSTEM_RULE;
       let gBody;
       try { gBody = JSON.parse(bodyStr); } catch (e) { gBody = null; }
       if (gBody) {
@@ -1685,7 +1709,7 @@ window.addEventListener("DOMContentLoaded", () => {
             return res;
           } catch (err) {
             lastErr = err;
-            recordError("Gemini Ag", err.message || String(err));
+            recordError("Gemini Ağ", err.message || String(err));
             await waitForOnline(12000);
             await new Promise(r => setTimeout(r, 1500 * attempt));
           }
@@ -1704,13 +1728,13 @@ window.addEventListener("DOMContentLoaded", () => {
         await waitForOnline(8000);
         return origFetch.call(this, input, init);
       }
-      recordError("Fetch", e.message || String(e));
+      recordError("Bağlantı", e.message || String(e));
       throw e;
     }
   };
 
   // =========================================================================
-  // 7. DİLLER SEKMESİ: TAKIMA ÖZEL DİL GÖRÜNÜMÜ VE PRESET BUTONLARI
+  // 7. DİLLER SEKMESİ (KANALA ÖZEL HAZIR SEÇİMLER)
   // =========================================================================
   const TWO_LETTER_RE = /^(tr|az|kk|uz|ky|ar|en|de|fr|nl|sv|no|da|ja|ko|es|it|pt|ru|hi|id)$/;
 
@@ -1726,8 +1750,7 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 
   function refreshLangUI(forceRebuildBar) {
-    const allCbs = Array.from(document.querySelectorAll("input[type='checkbox']"));
-    const langCbs = allCbs.filter(isLangCheckbox);
+    const langCbs = Array.from(document.querySelectorAll("input[type='checkbox']")).filter(isLangCheckbox);
     if (langCbs.length < 3) return;
 
     const sample = langCbs[0];
@@ -1735,8 +1758,8 @@ window.addEventListener("DOMContentLoaded", () => {
     const container = itemNode ? itemNode.parentElement : null;
     if (!container) return;
 
-    if (!container.dataset.elV3LangsBuilt) {
-      container.dataset.elV3LangsBuilt = "1";
+    if (!container.dataset.elV4LangsBuilt) {
+      container.dataset.elV4LangsBuilt = "1";
       const existing = new Set(langCbs.map(getCbCode));
       LANG_DEFS.forEach(def => {
         if (existing.has(def.code)) return;
@@ -1762,10 +1785,9 @@ window.addEventListener("DOMContentLoaded", () => {
       });
     }
 
-    const team = getActiveTeam();
-    const isEnch = team === "enchanted";
+    const ch = getActiveChannel();
+    const isEnch = ch === "enchanted";
 
-    // Takima gore kutucuk gorunurlugu (Enchanted'da tr/az/kk/uz/ky/ar gizli + secim disi)
     Array.from(container.querySelectorAll("input[type='checkbox']")).forEach(cb => {
       const code = getCbCode(cb);
       const wrap = cb.closest("label") || cb.parentElement;
@@ -1776,38 +1798,38 @@ window.addEventListener("DOMContentLoaded", () => {
           cb.checked = false;
           cb.dispatchEvent(new Event("change", { bubbles: true }));
         }
-        wrap.classList.add("el-v3-hidden");
+        wrap.classList.add("el-v4-hidden");
       } else {
-        wrap.classList.remove("el-v3-hidden");
+        wrap.classList.remove("el-v4-hidden");
       }
     });
 
-    // Preset bar (takima ozel!)
-    let pBar = container.parentElement.querySelector(".we-preset-bar");
-    if (pBar && (forceRebuildBar || pBar.dataset.team !== team + "_" + STATE.showAllLangsOnEnchanted)) {
+    let pBar = container.parentElement.querySelector(".st-preset-bar");
+    const barKey = ch + "_" + STATE.showAllLangsOnEnchanted;
+    if (pBar && (forceRebuildBar || pBar.dataset.ch !== barKey)) {
       pBar.remove();
       pBar = null;
     }
     if (!pBar) {
       pBar = document.createElement("div");
-      pBar.className = "we-preset-bar";
-      pBar.dataset.team = team + "_" + STATE.showAllLangsOnEnchanted;
+      pBar.className = "st-preset-bar";
+      pBar.dataset.ch = barKey;
 
       if (isEnch) {
         pBar.innerHTML = `
-          <span class="we-mode-tag">📺 Enchanted (PC / US EN)</span>
-          <button type="button" class="we-preset" data-preset="rpm">⚡ Global High RPM</button>
-          <button type="button" class="we-preset" data-preset="global">🌍 Global + Hacim</button>
-          <button type="button" class="we-preset" data-preset="none">⬜ Temizle</button>
-          <button type="button" class="we-preset" data-preset="toggle-extra">${STATE.showAllLangsOnEnchanted ? "TR/Arap Gizle" : "Diğer Diller"}</button>
+          <span class="st-mode-tag">📺 Enchanted (US EN)</span>
+          <button type="button" class="st-preset" data-preset="rpm">Global Yüksek RPM</button>
+          <button type="button" class="st-preset" data-preset="global">Global + Hacim</button>
+          <button type="button" class="st-preset" data-preset="none">Temizle</button>
+          <button type="button" class="st-preset" data-preset="toggle-extra">${STATE.showAllLangsOnEnchanted ? "TR/Arap Gizle" : "Diğer Diller"}</button>
         `;
       } else {
         pBar.innerHTML = `
-          <span class="we-mode-tag leyla">🌱 Leyla (TR Modu)</span>
-          <button type="button" class="we-preset" data-preset="rpm">⚡ Yüksek RPM</button>
-          <button type="button" class="we-preset" data-preset="turk">🌙 Türk + Arap</button>
-          <button type="button" class="we-preset" data-preset="all">🌍 Tümü (20)</button>
-          <button type="button" class="we-preset" data-preset="none">⬜ Temizle</button>
+          <span class="st-mode-tag leyla">🌱 Leyla (TR)</span>
+          <button type="button" class="st-preset" data-preset="rpm">Yüksek RPM</button>
+          <button type="button" class="st-preset" data-preset="turk">Türk + Arap</button>
+          <button type="button" class="st-preset" data-preset="all">Tümü (20)</button>
+          <button type="button" class="st-preset" data-preset="none">Temizle</button>
         `;
       }
 
@@ -1820,7 +1842,7 @@ window.addEventListener("DOMContentLoaded", () => {
           refreshLangUI(true);
           return;
         }
-        const defLang = getActiveTeamLang();
+        const defLang = getActiveDefaultLang();
         const boxes = Array.from(container.querySelectorAll("input[type='checkbox']"));
         let n = 0;
         boxes.forEach(cb => {
@@ -1831,12 +1853,11 @@ window.addEventListener("DOMContentLoaded", () => {
           else if (mode === "global") want = !!(def && !def.leylaOnly && code !== defLang);
           else if (mode === "rpm") want = !!(def && def.grp === "rpm" && code !== defLang);
           else if (mode === "turk") want = !!(def && def.grp === "turk" && code !== defLang);
-          else want = false;
           cb.checked = want;
           cb.dispatchEvent(new Event("change", { bubbles: true }));
           if (want) n++;
         });
-        showToast(`${n} dil seçildi (${isEnch ? "Enchanted" : "Leyla"} / ${mode.toUpperCase()})`);
+        showToast(`${n} dil seçildi.`);
       });
       container.parentElement.insertBefore(pBar, container);
     }
@@ -1863,16 +1884,16 @@ window.addEventListener("DOMContentLoaded", () => {
       cb.dispatchEvent(new Event("change", { bubbles: true }));
       if (isMissing) count++;
     });
-    showToast(count > 0 ? `${count} eksik video seçildi!` : "Listede eksik video yok (Tümü OK).");
+    showToast(count > 0 ? `${count} eksik video seçildi.` : "Listede eksik video yok.");
     return count;
   }
 
   function attachLiveCounters() {
     document.querySelectorAll("input[type='text'], textarea").forEach(el => {
-      if (el.dataset.v3Counter || el.closest("#el-v3-modal")) return;
+      if (el.dataset.v4Counter || el.closest("#el-v4-modal")) return;
       const hint = ((el.placeholder || "") + " " + (el.id || "") + " " + (el.previousElementSibling ? el.previousElementSibling.textContent : "")).toLowerCase();
       if (/başlık|title/.test(hint) && !/manuel|ara|id/.test(hint)) {
-        el.dataset.v3Counter = "title";
+        el.dataset.v4Counter = "title";
         const badge = document.createElement("div");
         badge.style.cssText = "font-size:10px;text-align:right;font-family:monospace;margin-top:2px;color:#94a3b8;";
         const upd = () => {
@@ -1884,7 +1905,7 @@ window.addEventListener("DOMContentLoaded", () => {
         el.insertAdjacentElement("afterend", badge);
         upd();
       } else if (/açıklama|description/.test(hint)) {
-        el.dataset.v3Counter = "desc";
+        el.dataset.v4Counter = "desc";
         const badge = document.createElement("div");
         badge.style.cssText = "font-size:10px;text-align:right;font-family:monospace;margin-top:2px;color:#94a3b8;";
         const upd = () => {
@@ -1900,23 +1921,23 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 
   // =========================================================================
-  // 8. WINNING ELEVEN ÜST ŞERİT + TAM EKRAN TAKTİK EKRANI
+  // 8. SADE ÜST ÇUBUK + SATIRLI HIZLI KONTROL PANELİ (MAÇ TERİMİ YOK)
   // =========================================================================
   function updateBarStatus() {
-    const team = getActiveTeam();
-    const tmEl = document.getElementById("v3-team-pill");
-    if (tmEl) {
-      if (team === "enchanted") {
-        tmEl.textContent = "📺 ENCH";
-        tmEl.className = "v3-team-pill v3-team-ench";
-        tmEl.title = "1. Takım: Enchanted Loops (PC / US English)";
+    const ch = getActiveChannel();
+    const chEl = document.getElementById("v4-ch-pill");
+    if (chEl) {
+      if (ch === "enchanted") {
+        chEl.textContent = "📺 ENCH";
+        chEl.className = "st-ch-pill st-ch-ench";
+        chEl.title = "Enchanted Loops (PC / US English)";
       } else {
-        tmEl.textContent = "🌱 LEYLA";
-        tmEl.className = "v3-team-pill v3-team-leyla";
-        tmEl.title = "2. Takım: Leyla ERGİN (TR / Türk + Arap)";
+        chEl.textContent = "🌱 LEYLA";
+        chEl.className = "st-ch-pill st-ch-leyla";
+        chEl.title = "Leyla ERGİN (TR / Türk + Arap)";
       }
     }
-    const tkEl = document.getElementById("v3-tok-pill");
+    const tkEl = document.getElementById("v4-tok-pill");
     if (tkEl) {
       if (!STATE.tokenIssuedAt) {
         tkEl.textContent = "⚪ --";
@@ -1927,7 +1948,7 @@ window.addEventListener("DOMContentLoaded", () => {
         tkEl.style.color = left > 10 ? "#86efac" : (left > 0 ? "#fde047" : "#fca5a5");
       }
     }
-    const kaEl = document.getElementById("v3-ka-pill");
+    const kaEl = document.getElementById("v4-ka-pill");
     if (kaEl) {
       const ok = !!(STATE.wakeLock || STATE.silentAudio);
       kaEl.textContent = ok ? "🛡️" : "💤";
@@ -1935,126 +1956,126 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 
   function openModal() {
-    const m = document.getElementById("el-v3-modal");
+    const m = document.getElementById("el-v4-modal");
     if (!m) return;
     m.classList.add("open");
     renderModalHome();
     playSFX("ok");
   }
   function closeModal() {
-    const m = document.getElementById("el-v3-modal");
+    const m = document.getElementById("el-v4-modal");
     if (m) m.classList.remove("open");
     playSFX("cancel");
   }
 
   function renderModalHome() {
-    const body = document.getElementById("we-modal-body");
+    const body = document.getElementById("st-modal-body");
     if (!body) return;
-    const team = getActiveTeam();
-    const isEnch = team === "enchanted";
+    const ch = getActiveChannel();
+    const isEnch = ch === "enchanted";
     const vBoxes = getVideoCheckboxes();
     const okCount = vBoxes.filter(cb => /hashtag ok/i.test((cb.closest("div, li, label") || {}).textContent || "")).length;
     const missCount = Math.max(0, vBoxes.length - okCount);
     const snaps = loadSnapshots().length;
 
-    const subDesc = isEnch
-      ? "PC Modu: US English • Müzik/CC BY 4.0 & Zaman Damgası Korumalı • TR/Arapça Kapalı"
-      : "TR Modu: Köy Hayatı • Uydurma Yok • Türk Dünyası + Arapça + Yüksek RPM";
+    const modeDesc = isEnch
+      ? "Enchanted Loops • US English • Müzik/CC BY 4.0 & Zaman Damgası Korumalı"
+      : "Leyla ERGİN • Türkçe • Uydurma Detay Yok • Türk + Arap + Yüksek RPM";
 
     body.innerHTML = `
-      <div class="we-pitch ${isEnch ? "ench-mode" : ""}">
-        <div class="we-stat"><b>${vBoxes.length}</b><span>${isEnch ? "ENCHANTED" : "LEYLA"}</span></div>
-        <div class="we-stat"><b style="color:#4ade80">${okCount}</b><span>Hazır (OK)</span></div>
-        <div class="we-stat"><b style="color:${missCount > 0 ? '#fde047' : '#94a3b8'}">${missCount}</b><span>Eksik</span></div>
+      <div class="st-summary">
+        <div class="st-stat"><b>${vBoxes.length}</b><span>Toplam Video</span></div>
+        <div class="st-stat"><b style="color:#4ade80">${okCount}</b><span>Tamamlanan</span></div>
+        <div class="st-stat"><b style="color:${missCount > 0 ? '#fde047' : '#94a3b8'}">${missCount}</b><span>Eksik</span></div>
       </div>
-      <div style="font-size:11px;text-align:center;color:${isEnch ? '#93c5fd' : '#86efac'};font-weight:700;">${subDesc}</div>
-      <div class="we-menu">
-        <button class="we-item" id="we-act-bulk">
-          <div>1. MATCH START — Eksikleri Seç & Toplu SEO<small>Yalnızca eksik videoları işaretler, dil kutularına dokunmaz.</small></div><span>▶</span>
+      <div class="st-mode-line" style="color:${isEnch ? '#93c5fd' : '#86efac'};">${modeDesc}</div>
+      <div class="st-menu-list">
+        <button class="st-row" id="st-act-bulk">
+          <div>1. Toplu SEO — Eksikleri Seç<small>Yalnızca eksik videoları işaretler, dil kutularına dokunmaz.</small></div><span class="st-row-arrow">▶</span>
         </button>
-        <button class="we-item" id="we-act-single">
-          <div>2. CHANGE PLAYER — Tek Video Modu<small>Seçili tek videoyu düzenlemek için SEO sekmesine geç.</small></div><span>▶</span>
+        <button class="st-row" id="st-act-single">
+          <div>2. Tek Video Düzenle<small>SEO sekmesine geçip seçili tek video üzerinde çalış.</small></div><span class="st-row-arrow">▶</span>
         </button>
-        <button class="we-item" id="we-act-new">
-          <div>3. NEW TRANSFER — Yeni Video SEO (${isEnch ? "PC US EN" : "Leyla TR"})<small>${isEnch ? "Tema + süre + opsiyonel CC BY 4.0/tracklist koruyucu." : "Konu yaz → uydurmasız TR başlık, açıklama, hashtag & etiket."}</small></div><span>▶</span>
+        <button class="st-row" id="st-act-new">
+          <div>3. Yeni Video SEO Hazırla (${isEnch ? "US EN" : "TR"})<small>${isEnch ? "Tema, süre ve opsiyonel CC BY 4.0/zaman damgası ile SEO üret." : "Konu yaz → sade Türkçe başlık, açıklama, hashtag ve etiket üret."}</small></div><span class="st-row-arrow">▶</span>
         </button>
-        <button class="we-item" id="we-act-langs">
-          <div>4. TACTICS — Hedef Diller (${isEnch ? "Global High RPM" : "21 Dil + Türk/Arap"})<small>${isEnch ? "Global High RPM & Hacim presetleri (TR/Arapça gizli)." : "Yüksek RPM, Türk + Arap ve Tümü presetleri."}</small></div><span>▶</span>
+        <button class="st-row" id="st-act-langs">
+          <div>4. Çoklu Dil Ayarları<small>${isEnch ? "Global Yüksek RPM ve Hacim seçimleri (TR/Arapça gizli)." : "Yüksek RPM, Türk + Arap ve 20 dil hazır seçimleri."}</small></div><span class="st-row-arrow">▶</span>
         </button>
-        <button class="we-item" id="we-act-stock">
-          <div>5. STOCK / BACKUP — Geri Al (${snaps} yedek)<small>Videoyu tek tıkla güncelleme öncesi haline döndür.</small></div><span>▶</span>
+        <button class="st-row" id="st-act-backup">
+          <div>5. Yedekler ve Geri Al (${snaps})<small>Güncellenen videoyu tek tıkla önceki sürümüne döndür.</small></div><span class="st-row-arrow">▶</span>
         </button>
-        <button class="we-item" id="we-act-engine">
-          <div>6. ENGINE — Model & Hatalar<small>Aktif model: ${escHtml(STATE.activeModelUsed)} | Hata: ${STATE.lastErrors.length}</small></div><span>▶</span>
+        <button class="st-row" id="st-act-engine">
+          <div>6. Yapay Zeka ve Hata Kaydı<small>Aktif model: ${escHtml(STATE.activeModelUsed)} • Hata: ${STATE.lastErrors.length}</small></div><span class="st-row-arrow">▶</span>
         </button>
       </div>
     `;
 
-    document.getElementById("we-act-bulk").onclick = () => {
+    document.getElementById("st-act-bulk").onclick = () => {
       closeModal();
       const seoTab = Array.from(document.querySelectorAll("button")).find(b => b.textContent.trim() === "SEO");
       if (seoTab) seoTab.click();
       setTimeout(() => { selectMissingVideos(); }, 150);
     };
-    document.getElementById("we-act-single").onclick = () => {
+    document.getElementById("st-act-single").onclick = () => {
       closeModal();
       const seoTab = Array.from(document.querySelectorAll("button")).find(b => b.textContent.trim() === "SEO");
       if (seoTab) seoTab.click();
       showToast("Listeden 1 video seçip 'SEO ÜRET' → 'KANALA UYGULA' yapın.");
     };
-    document.getElementById("we-act-new").onclick = renderNewVideoSEO;
-    document.getElementById("we-act-langs").onclick = () => {
+    document.getElementById("st-act-new").onclick = renderNewVideoSEO;
+    document.getElementById("st-act-langs").onclick = () => {
       closeModal();
       const dTab = Array.from(document.querySelectorAll("button")).find(b => /diller/i.test(b.textContent || "") && b.textContent.length < 18);
       if (dTab) dTab.click();
       setTimeout(() => { refreshLangUI(true); }, 200);
     };
-    document.getElementById("we-act-stock").onclick = renderStockRestore;
-    document.getElementById("we-act-engine").onclick = renderEnginePanel;
+    document.getElementById("st-act-backup").onclick = renderBackupRestore;
+    document.getElementById("st-act-engine").onclick = renderEnginePanel;
   }
 
   function renderNewVideoSEO() {
-    const body = document.getElementById("we-modal-body");
-    const activeTeam = getActiveTeam();
+    const body = document.getElementById("st-modal-body");
+    const activeCh = getActiveChannel();
 
     const drawForm = (mode) => {
       const isEnch = mode === "enchanted";
       body.innerHTML = `
-        <button class="v2-btn v3-btn" id="we-back" style="align-self:flex-start;">← Taktik Menü</button>
-        <div class="we-subcard">
-          <div style="font-weight:800;color:#f5b942;font-size:13px;">🆕 YENİ VİDEO HIZLI SEO</div>
-          <select id="nv-team" class="we-select">
-            <option value="leyla" ${!isEnch ? "selected" : ""}>2. Takım: Leyla ERGİN (Türkçe / Köy Hayatı)</option>
-            <option value="enchanted" ${isEnch ? "selected" : ""}>1. Takım: Enchanted Loops (PC / US English + Müzik)</option>
+        <button class="st-btn" id="st-back" style="align-self:flex-start;">← Kontrol Paneli</button>
+        <div class="st-subcard">
+          <div style="font-weight:800;color:#93c5fd;font-size:13px;">Yeni Video SEO Hazırla</div>
+          <select id="nv-ch" class="st-select">
+            <option value="leyla" ${!isEnch ? "selected" : ""}>Leyla ERGİN (Türkçe / Köy Hayatı)</option>
+            <option value="enchanted" ${isEnch ? "selected" : ""}>Enchanted Loops (PC / US English + Müzik)</option>
           </select>
           ${isEnch ? `
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-              <select id="nv-theme" class="we-select">
+              <select id="nv-theme" class="st-select">
                 <option value="christmas calm">christmas calm</option>
                 <option value="nature calm">nature calm</option>
                 <option value="calm piano">calm piano</option>
                 <option value="calm">calm</option>
               </select>
-              <select id="nv-dur" class="we-select">
-                <option value="15 min">15 Minutes</option>
-                <option value="30 min" selected>30 Minutes</option>
-                <option value="60 min">1 Hour (60 min)</option>
-                <option value="120 min">2 Hours (120 min)</option>
+              <select id="nv-dur" class="st-select">
+                <option value="15 min">15 Dakika</option>
+                <option value="30 min" selected>30 Dakika</option>
+                <option value="60 min">1 Saat (60 dk)</option>
+                <option value="120 min">2 Saat (120 dk)</option>
               </select>
             </div>
           ` : ""}
-          <textarea id="nv-topic" class="we-textarea" placeholder="${isEnch ? "Scene / video topic (e.g., Snowy cabin fireplace in winter forest at night)..." : "Videonun gerçek konusu (ör: Odun ateşinde şeker pancarı pekmezi kaynatma)..."}"></textarea>
-          ${isEnch ? `<textarea id="nv-credit" class="we-textarea" style="min-height:56px;" placeholder="Opsiyonel: Mevcut Tracklist / Kevin MacLeod CC BY 4.0 bloğunu yapıştır (boşsa uydurmaz)..."></textarea>` : ""}
-          <button class="we-item" id="nv-gen" style="justify-content:center;background:#166534;border-color:#22c55e;">⚡ SEO PAKETİ ÜRET</button>
+          <textarea id="nv-topic" class="st-textarea" placeholder="${isEnch ? "Sahne / video konusu (ör: Snowy cabin fireplace in winter forest at night)..." : "Videonun gerçek konusu (ör: Odun ateşinde şeker pancarı pekmezi kaynatma)..."}"></textarea>
+          ${isEnch ? `<textarea id="nv-credit" class="st-textarea" style="min-height:56px;" placeholder="İsteğe bağlı: Mevcut parça listesi / Kevin MacLeod CC BY 4.0 bloğunu yapıştır..."></textarea>` : ""}
+          <button class="st-row" id="nv-gen" style="justify-content:center;background:#166534;border:1px solid #22c55e;border-radius:5px;">SEO Paketini Üret</button>
           <div id="nv-out" style="display:flex;flex-direction:column;gap:6px;"></div>
         </div>
       `;
 
-      document.getElementById("we-back").onclick = renderModalHome;
-      document.getElementById("nv-team").onchange = (e) => drawForm(e.target.value);
+      document.getElementById("st-back").onclick = renderModalHome;
+      document.getElementById("nv-ch").onchange = (e) => drawForm(e.target.value);
       document.getElementById("nv-gen").onclick = async () => {
         const topic = (document.getElementById("nv-topic").value || "").trim();
-        const curMode = document.getElementById("nv-team").value;
+        const curMode = document.getElementById("nv-ch").value;
         const out = document.getElementById("nv-out");
         const key = getStoredGeminiKey();
         if (!topic) { showToast("Önce videonun konusunu yaz.", true); return; }
@@ -2069,7 +2090,7 @@ window.addEventListener("DOMContentLoaded", () => {
           ? `Konu: "${topic}". Türkçe YouTube videosu için YALNIZCA geçerli JSON döndür: {"title":"max 85 karakter doğal Türkçe başlık","description":"abartısız 2-3 cümle genel açıklama + 3-4 hashtag","tags":["etiket1","etiket2"]}`
           : `Scene/Topic: "${topic}". Theme: "${theme}". Duration: "${dur}". Instrumental background music IS included (NEVER write "no music"). Return strict JSON only: {"title":"max 85 chars natural US English title","description":"2-3 calm cozy US English sentences + 3-4 hashtags","tags":["tag1","tag2"]}`;
 
-        STATE.overrideTeam = curMode;
+        STATE.overrideChannel = curMode;
         try {
           const res = await window.fetch(`https://generativelanguage.googleapis.com/v1beta/models/${STATE.activeModelUsed}:generateContent?key=${encodeURIComponent(key)}`, {
             method: "POST",
@@ -2089,47 +2110,49 @@ window.addEventListener("DOMContentLoaded", () => {
 
           out.innerHTML = `
             <label style="font-size:11px;color:#94a3b8;">Başlık (${t.length}/95 kr.)</label>
-            <input class="we-input" id="nv-res-t" value="${escHtml(t)}">
+            <input class="st-input" id="nv-res-t" value="${escHtml(t)}">
             <label style="font-size:11px;color:#94a3b8;">Açıklama (${utf8Enc.encode(d).length}/4900 bayt)</label>
-            <textarea class="we-textarea" id="nv-res-d">${escHtml(d)}</textarea>
+            <textarea class="st-textarea" id="nv-res-d">${escHtml(d)}</textarea>
             <label style="font-size:11px;color:#94a3b8;">Etiketler (${tg.length}/480 kr.)</label>
-            <textarea class="we-textarea" id="nv-res-g" style="min-height:48px;">${escHtml(tg)}</textarea>
-            <button class="v3-btn" id="nv-copy" style="background:#1d4ed8;padding:8px;">📋 Hepsini Kopyala</button>
+            <textarea class="st-textarea" id="nv-res-g" style="min-height:48px;">${escHtml(tg)}</textarea>
+            <button class="st-btn" id="nv-copy" style="background:#1d4ed8;padding:8px;">Hepsini Kopyala</button>
           `;
           document.getElementById("nv-copy").onclick = () => {
-            const full = `TITLE:\n${document.getElementById("nv-res-t").value}\n\nDESCRIPTION:\n${document.getElementById("nv-res-d").value}\n\nTAGS:\n${document.getElementById("nv-res-g").value}`;
-            navigator.clipboard.writeText(full).then(() => showToast("SEO paketi kopyalandı!"));
+            const full = curMode === "enchanted"
+              ? `TITLE:\n${document.getElementById("nv-res-t").value}\n\nDESCRIPTION:\n${document.getElementById("nv-res-d").value}\n\nTAGS:\n${document.getElementById("nv-res-g").value}`
+              : `BAŞLIK:\n${document.getElementById("nv-res-t").value}\n\nAÇIKLAMA:\n${document.getElementById("nv-res-d").value}\n\nETİKETLER:\n${document.getElementById("nv-res-g").value}`;
+            navigator.clipboard.writeText(full).then(() => showToast("SEO paketi kopyalandı."));
           };
         } catch (e) {
           out.innerHTML = `<div style="font-size:12px;color:#fca5a5;">Hata: ${escHtml(e.message || e)}</div>`;
         } finally {
-          STATE.overrideTeam = null;
+          STATE.overrideChannel = null;
         }
       };
     };
 
-    drawForm(activeTeam);
+    drawForm(activeCh);
   }
 
-  function renderStockRestore() {
-    const body = document.getElementById("we-modal-body");
+  function renderBackupRestore() {
+    const body = document.getElementById("st-modal-body");
     const snaps = loadSnapshots();
     if (!snaps.length) {
-      body.innerHTML = `<button class="v3-btn" id="we-back" style="align-self:flex-start;">← Taktik Menü</button>
-        <div class="we-subcard" style="font-size:12px;color:#94a3b8;">Henüz yedeklenmiş video yok. Bir sonraki güncellemeden önce otomatik yedek alınır.</div>`;
-      document.getElementById("we-back").onclick = renderModalHome;
+      body.innerHTML = `<button class="st-btn" id="st-back" style="align-self:flex-start;">← Kontrol Paneli</button>
+        <div class="st-subcard" style="font-size:12px;color:#94a3b8;">Henüz yedeklenmiş video yok. Bir sonraki güncellemeden önce otomatik yedek alınır.</div>`;
+      document.getElementById("st-back").onclick = renderModalHome;
       return;
     }
-    body.innerHTML = `<button class="v3-btn" id="we-back" style="align-self:flex-start;">← Taktik Menü</button>` +
+    body.innerHTML = `<button class="st-btn" id="st-back" style="align-self:flex-start;">← Kontrol Paneli</button>` +
       snaps.slice(0, 15).map((s, idx) => `
-        <div class="we-subcard">
+        <div class="st-subcard">
           <div style="font-weight:700;font-size:12px;">${escHtml(s.title)}</div>
           <div style="font-size:10px;color:#94a3b8;">${s.team === "enchanted" ? "📺 ENCH" : "🌱 LEYLA"} • ID: ${escHtml(s.id)} • ${new Date(s.ts).toLocaleString("tr-TR")} • Dil: ${escHtml(s.defaultLanguage || "-")}</div>
-          <button class="v3-btn" data-restore="${idx}" style="background:#9a3412;border-color:#fb923c;">↩ Önceki Sürümü YouTube'a Geri Yükle</button>
+          <button class="st-btn" data-restore="${idx}" style="background:#9a3412;border-color:#fb923c;">↩ Önceki Sürümü YouTube'a Geri Yükle</button>
         </div>
       `).join("");
 
-    document.getElementById("we-back").onclick = renderModalHome;
+    document.getElementById("st-back").onclick = renderModalHome;
     body.querySelectorAll("[data-restore]").forEach(btn => {
       btn.onclick = async () => {
         const s = snaps[Number(btn.dataset.restore)];
@@ -2151,7 +2174,7 @@ window.addEventListener("DOMContentLoaded", () => {
               }
             })
           });
-          if (res.ok) { btn.textContent = "✅ Geri Yüklendi"; showToast("Orijinal sürüm YouTube'a döndü!"); }
+          if (res.ok) { btn.textContent = "Geri Yüklendi"; showToast("Önceki sürüm YouTube'a döndü."); }
           else { btn.disabled = false; btn.textContent = "Hata (" + res.status + ")"; showToast("Başarısız: " + res.status, true); }
         } catch (e) {
           btn.disabled = false; btn.textContent = "Ağ Hatası";
@@ -2161,30 +2184,30 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 
   function renderEnginePanel() {
-    const body = document.getElementById("we-modal-body");
+    const body = document.getElementById("st-modal-body");
     const errHtml = STATE.lastErrors.length
-      ? STATE.lastErrors.map(e => `<div style="font-size:11px;border-bottom:1px solid #1e3a5f;padding:3px 0;"><b style="color:#fca5a5;">[${escHtml(e.time)}] ${escHtml(e.source)}:</b> ${escHtml(e.msg)}</div>`).join("")
+      ? STATE.lastErrors.map(e => `<div style="font-size:11px;border-bottom:1px solid #24364f;padding:3px 0;"><b style="color:#fca5a5;">[${escHtml(e.time)}] ${escHtml(e.source)}:</b> ${escHtml(e.msg)}</div>`).join("")
       : `<div style="font-size:11px;color:#86efac;">Kayıtlı hata yok.</div>`;
 
     body.innerHTML = `
-      <button class="v3-btn" id="we-back" style="align-self:flex-start;">← Taktik Menü</button>
-      <div class="we-subcard">
-        <div style="font-weight:800;color:#f5b942;font-size:12px;">Aktif Gemini Model Zinciri</div>
-        <select id="eng-model" class="we-select">
+      <button class="st-btn" id="st-back" style="align-self:flex-start;">← Kontrol Paneli</button>
+      <div class="st-subcard">
+        <div style="font-weight:800;color:#93c5fd;font-size:12px;">Yapay Zeka Modeli</div>
+        <select id="eng-model" class="st-select">
           ${ACTIVE_GEMINI_MODELS.map(m => `<option value="${m}" ${m === STATE.activeModelUsed ? "selected" : ""}>${m}</option>`).join("")}
         </select>
         <div style="display:flex;gap:6px;">
-          <button class="v3-btn" id="eng-save" style="flex:1;background:#1d4ed8;">Modeli Uygula</button>
-          <button class="v3-btn" id="eng-test" style="flex:1;background:#166534;">API Test Et</button>
+          <button class="st-btn" id="eng-save" style="flex:1;background:#1d4ed8;">Modeli Uygula</button>
+          <button class="st-btn" id="eng-test" style="flex:1;background:#166534;">API Test Et</button>
         </div>
         <div id="eng-res" style="font-size:11px;color:#cbd5e1;"></div>
       </div>
-      <div class="we-subcard">
-        <div style="font-weight:800;color:#f5b942;font-size:12px;">Son Hata Kayıtları (${STATE.lastErrors.length})</div>
+      <div class="st-subcard">
+        <div style="font-weight:800;color:#93c5fd;font-size:12px;">Son Hata Kayıtları (${STATE.lastErrors.length})</div>
         <div style="max-height:180px;overflow-y:auto;">${errHtml}</div>
       </div>
     `;
-    document.getElementById("we-back").onclick = renderModalHome;
+    document.getElementById("st-back").onclick = renderModalHome;
     document.getElementById("eng-save").onclick = () => {
       const val = document.getElementById("eng-model").value;
       const mi = getModelInput();
@@ -2211,7 +2234,7 @@ window.addEventListener("DOMContentLoaded", () => {
         });
         const ms = Math.round(performance.now() - t0);
         out.style.color = r.ok ? "#86efac" : "#fca5a5";
-        out.textContent = r.ok ? `✅ Başarılı! (${ms} ms) Model: ${STATE.activeModelUsed}` : `❌ Hata: HTTP ${r.status}`;
+        out.textContent = r.ok ? `Başarılı (${ms} ms) — Model: ${STATE.activeModelUsed}` : `Hata: HTTP ${r.status}`;
       } catch (e) {
         out.style.color = "#fca5a5"; out.textContent = "Ağ hatası: " + e.message;
       }
@@ -2219,48 +2242,49 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 
   function mountUI() {
-    if (!document.getElementById("el-v3-bar")) {
+    if (!document.getElementById("el-v4-bar")) {
       const bar = document.createElement("div");
-      bar.id = "el-v3-bar";
+      bar.id = "el-v4-bar";
       bar.innerHTML = `
-        <div class="v3-left">
-          <button id="v3-open-menu" class="v3-btn v3-brand" data-no-sfx="1">⚡ WE TAKTİK</button>
-          <span id="v3-team-pill" class="v3-team-pill v3-team-leyla">🌱 LEYLA</span>
+        <div class="st-left">
+          <button id="v4-open-menu" class="st-btn st-menu-btn" data-no-sfx="1">☰ Hızlı Menü</button>
+          <span id="v4-ch-pill" class="st-ch-pill st-ch-leyla">🌱 LEYLA</span>
         </div>
-        <div class="v3-right">
-          <span id="v3-tok-pill" class="v3-pill">⚪ --</span>
-          <span id="v3-ka-pill" class="v3-pill">💤</span>
-          <button id="v3-sfx-btn" class="v3-btn" data-no-sfx="1">${STATE.soundOn ? "🔊" : "🔇"}</button>
+        <div class="st-right">
+          <span id="v4-tok-pill" class="st-pill">⚪ --</span>
+          <span id="v4-ka-pill" class="st-pill" title="Android arka plan koruması">💤</span>
+          <button id="v4-sfx-btn" class="st-btn" data-no-sfx="1">${STATE.soundOn ? "🔊" : "🔇"}</button>
         </div>
       `;
       document.body.prepend(bar);
 
-      document.getElementById("v3-open-menu").onclick = openModal;
-      document.getElementById("v3-team-pill").onclick = openModal;
-      document.getElementById("v3-sfx-btn").onclick = () => {
+      document.getElementById("v4-open-menu").onclick = openModal;
+      document.getElementById("v4-ch-pill").onclick = openModal;
+      document.getElementById("v4-sfx-btn").onclick = () => {
         STATE.soundOn = !STATE.soundOn;
         localStorage.setItem("el_we_sound", STATE.soundOn ? "on" : "off");
-        document.getElementById("v3-sfx-btn").textContent = STATE.soundOn ? "🔊" : "🔇";
+        document.getElementById("v4-sfx-btn").textContent = STATE.soundOn ? "🔊" : "🔇";
         if (STATE.soundOn) playSFX("ok");
-        showToast(STATE.soundOn ? "Menü sesleri açıldı" : "Menü sesleri kapatıldı");
+        showToast(STATE.soundOn ? "Menü sesleri açıldı." : "Menü sesleri kapatıldı.");
       };
     }
 
-    if (!document.getElementById("el-v3-modal")) {
+    if (!document.getElementById("el-v4-modal")) {
       const modal = document.createElement("div");
-      modal.id = "el-v3-modal";
+      modal.id = "el-v4-modal";
       modal.innerHTML = `
-        <div class="we-head">
-          <div class="we-head-title">⚽ WE TAKTİK MERKEZİ</div>
-          <button class="v3-btn" id="we-modal-close" style="background:#7f1d1d;border-color:#ef4444;" data-no-sfx="1">✕ KAPAT</button>
+        <div class="st-head">
+          <div class="st-head-title">Kanal Kontrol Paneli</div>
+          <button class="st-btn" id="st-modal-close" style="background:#7f1d1d;border-color:#ef4444;" data-no-sfx="1">✕ Kapat</button>
         </div>
-        <div class="we-body" id="we-modal-body"></div>
+        <div class="st-body" id="st-modal-body"></div>
       `;
       document.body.appendChild(modal);
-      document.getElementById("we-modal-close").onclick = closeModal;
+      document.getElementById("st-modal-close").onclick = closeModal;
     }
 
-    STATE.team = detectTeamFromDOM();
+    cleanLegacyLabels();
+    STATE.channel = detectChannelFromDOM();
     syncDeprecatedModelInput();
     refreshLangUI(false);
     attachLiveCounters();
@@ -2271,10 +2295,11 @@ window.addEventListener("DOMContentLoaded", () => {
   const observer = new MutationObserver(() => {
     clearTimeout(moTimer);
     moTimer = setTimeout(() => {
-      const domTeam = detectTeamFromDOM();
-      if (domTeam && domTeam !== STATE.team) {
-        STATE.team = domTeam;
-        localStorage.setItem("el_v3_team", domTeam);
+      cleanLegacyLabels();
+      const domCh = detectChannelFromDOM();
+      if (domCh && domCh !== STATE.channel) {
+        STATE.channel = domCh;
+        localStorage.setItem("el_v3_team", domCh);
         updateBarStatus();
         refreshLangUI(true);
       } else {
