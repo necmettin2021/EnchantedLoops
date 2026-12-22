@@ -989,5 +989,123 @@ window.addEventListener("DOMContentLoaded", () => {
   };
 })();
 </script>
+<script id="el-we-pro">
+(function() {
+  // =========================================================================
+  // 1. WINNING ELEVEN RETRO MENU SESLERI (Harici dosya gerektirmez)
+  // =========================================================================
+  let audioCtx = null;
+  let soundOn = localStorage.getItem("el_we_sound") !== "off";
+
+  function playWESound(type) {
+    if (!soundOn) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      const now = audioCtx.currentTime;
+
+      if (type === "move") {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(660, now);
+        gain.gain.setValueAtTime(0.04, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+        osc.start(now); osc.stop(now + 0.05);
+      } else if (type === "ok") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(783.99, now + 0.06);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.start(now); osc.stop(now + 0.17);
+      } else if (type === "cancel") {
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(280, now);
+        osc.frequency.setValueAtTime(210, now + 0.06);
+        gain.gain.setValueAtTime(0.04, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+        osc.start(now); osc.stop(now + 0.14);
+      }
+    } catch (e) {}
+  }
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("button, select, input[type='checkbox']");
+    if (!btn) return;
+    if (/geri|temizle|iptal|kapat/i.test(btn.textContent || "")) playWESound("cancel");
+    else if (/uygula|ekle|optimize|bağlan|üret|tamam/i.test(btn.textContent || "")) playWESound("ok");
+    else playWESound("move");
+  }, true);
+
+  // =========================================================================
+  // 2. WINNING ELEVEN KOMUT CUBUGU (Ses Ac/Kapat + Yeni Video Hizli SEO + Yardim)
+  // =========================================================================
+  function mountWEBar() {
+    if (document.getElementById("el-we-bar")) return;
+    const bar = document.createElement("div");
+    bar.id = "el-we-bar";
+    bar.style.cssText = "position:sticky;top:0;z-index:9999;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;background:linear-gradient(90deg,#0f1c2e,#192f4a);border-bottom:2px solid #f5b942;padding:6px 10px;font-family:monospace;font-size:12px;color:#fff;";
+    bar.innerHTML = `
+      <div style="display:flex;gap:6px;align-items:center;">
+        <span style="background:#f5b942;color:#0f1c2e;font-weight:bold;padding:2px 6px;border-radius:3px;">WE TAKTİK</span>
+        <button id="we-btn-new" style="background:#1f7a4c;color:#fff;border:1px solid #35c47c;padding:3px 8px;border-radius:4px;cursor:pointer;">+ Yeni Video SEO</button>
+        <button id="we-btn-missing" style="background:#2b4c7e;color:#fff;border:1px solid #5d8fd9;padding:3px 8px;border-radius:4px;cursor:pointer;">Eksikleri Seç</button>
+        <button id="we-btn-guide" style="background:#4a3560;color:#fff;border:1px solid #9d75c7;padding:3px 8px;border-radius:4px;cursor:pointer;">Nasıl Kullanılır?</button>
+      </div>
+      <button id="we-btn-sound" style="background:#222;color:#f5b942;border:1px solid #f5b942;padding:3px 8px;border-radius:4px;cursor:pointer;">${soundOn ? "Ses: AÇIK" : "Ses: KAPALI"}</button>
+    `;
+    document.body.prepend(bar);
+
+    document.getElementById("we-btn-sound").onclick = () => {
+      soundOn = !soundOn;
+      localStorage.setItem("el_we_sound", soundOn ? "on" : "off");
+      document.getElementById("we-btn-sound").textContent = soundOn ? "Ses: AÇIK" : "Ses: KAPALI";
+      if (soundOn) playWESound("ok");
+    };
+
+    document.getElementById("we-btn-missing").onclick = () => {
+      const boxes = document.querySelectorAll("input[type='checkbox']");
+      let count = 0;
+      boxes.forEach(cb => {
+        const card = cb.closest("div, li, label");
+        const txt = card ? (card.textContent || "") : "";
+        if (/etiket:\s*0/i.test(txt) || (!/hashtag ok/i.test(txt) && txt.length > 15)) {
+          cb.checked = true;
+          cb.dispatchEvent(new Event("change", { bubbles: true }));
+          count++;
+        }
+      });
+      alert(count > 0 ? (count + " eksik video otomatik seçildi!") : "Listede eksik video görünmüyor. Tümünde Hashtag OK var.");
+    };
+
+    document.getElementById("we-btn-new").onclick = () => {
+      const seoBtn = Array.from(document.querySelectorAll("button")).find(b => /seo/i.test(b.textContent || "") && b.textContent.length < 15);
+      if (seoBtn) seoBtn.click();
+      const titleInput = document.querySelector("input[placeholder*='Başlık'], input[id*='Title'], textarea[id*='Title']");
+      if (titleInput) {
+        titleInput.scrollIntoView({ behavior: "smooth", block: "center" });
+        titleInput.focus();
+      }
+      alert("Yeni Video SEO Modu:\n1. Videonun ham konusunu Manuel Başlık kutusuna yaz.\n2. 'SEO ÜRET' butonuna bas.\n3. 'KANALA UYGULA' ile kaydet.\n4. Diller sekmesinden 20 dile çevir.");
+    };
+
+    document.getElementById("we-btn-guide").onclick = () => {
+      alert(
+        "WINNING ELEVEN HIZLI REHBER:\n" +
+        "• Tek Video: Listeden 1 video işaretle -> SEO ÜRET -> KANALA UYGULA.\n" +
+        "• Toplu İşlem: 'Eksikleri Seç' veya 'TÜMÜNÜ SEÇ' -> TÜMÜNÜ OPTİMİZE ET.\n" +
+        "• Çoklu Dil: Alt menü 'Diller' -> Tüm videolara ekle (otomatik 95 karakter sınırı + doğal açıklama).\n" +
+        "• Yeni Video: Üstteki '+ Yeni Video SEO' butonuna bas."
+      );
+    };
+  }
+
+  window.addEventListener("DOMContentLoaded", mountWEBar);
+  if (document.readyState !== "loading") mountWEBar();
+})();
+</script>
 </body>
 </html>
