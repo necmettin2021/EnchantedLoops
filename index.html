@@ -715,5 +715,143 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 });
 </script>
+<script id="el-pro-patch">
+(function() {
+  // =========================================================================
+  // 1. ANDROID ARKA PLANDA CALISMA & EKRAN UYANIK TUTMA (Wake Lock + Audio)
+  // =========================================================================
+  let wakeLock = null;
+  let keepAliveCtx = null;
+  let keepAliveOsc = null;
+
+  async function enableBackgroundKeepAlive() {
+    try {
+      if ("wakeLock" in navigator && !wakeLock) {
+        wakeLock = await navigator.wakeLock.request("screen");
+        wakeLock.addEventListener("release", () => { wakeLock = null; });
+      }
+    } catch (e) {}
+
+    try {
+      if (!keepAliveCtx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          keepAliveCtx = new AudioCtx();
+          const gain = keepAliveCtx.createGain();
+          gain.gain.value = 0.0001; // Duyulmaz sessiz sinyal
+          keepAliveOsc = keepAliveCtx.createOscillator();
+          keepAliveOsc.frequency.value = 1;
+          keepAliveOsc.connect(gain);
+          gain.connect(keepAliveCtx.destination);
+          keepAliveOsc.start();
+        }
+      } else if (keepAliveCtx.state === "suspended") {
+        keepAliveCtx.resume();
+      }
+    } catch (e) {}
+  }
+
+  document.addEventListener("click", enableBackgroundKeepAlive, { passive: true });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && !wakeLock) enableBackgroundKeepAlive();
+  });
+
+  // =========================================================================
+  // 2. EN COK IZLENME & EN YUKSEK RPM (GELIR) GETIREN 16 HEDEF DIL
+  // =========================================================================
+  window.EL_HIGH_RPM_LANGS = [
+    { code: "en", name: "İngilizce (ABD/UK/CA/AU - En Yüksek RPM)" },
+    { code: "de", name: "Almanca (DACH - Çok Yüksek RPM)" },
+    { code: "fr", name: "Fransızca (FR/CH/CA)" },
+    { code: "ja", name: "Japonca (Yüksek RPM)" },
+    { code: "ko", name: "Korece (Yüksek RPM)" },
+    { code: "it", name: "İtalyanca" },
+    { code: "es", name: "İspanyolca (ABD/ES/LATAM)" },
+    { code: "nl", name: "Hollandaca (Yüksek RPM)" },
+    { code: "sv", name: "İsveççe (Yüksek RPM)" },
+    { code: "no", name: "Norveççe (Yüksek RPM)" },
+    { code: "pt", name: "Portekizce (Brezilya/PT - Yüksek İzlenme)" },
+    { code: "ar", name: "Arapça (MENA - Çok Yüksek İzlenme)" },
+    { code: "hi", name: "Hintçe (Yüksek İzlenme Hacmi)" },
+    { code: "ru", name: "Rusça (Geniş Erişim)" },
+    { code: "id", name: "Endonezce (Yüksek İzlenme)" },
+    { code: "tr", name: "Türkçe" }
+  ];
+
+  // Mevcut dil secim kutusuna eksik yuksek RPM dillerini otomatik ekle
+  function injectExtraLanguages() {
+    const selects = document.querySelectorAll("select");
+    selects.forEach(sel => {
+      const hasTr = Array.from(sel.options).some(o => o.value === "tr" || /türkçe/i.test(o.text));
+      const hasEn = Array.from(sel.options).some(o => o.value === "en" || /ingilizce|english/i.test(o.text));
+      if (hasTr || hasEn) {
+        window.EL_HIGH_RPM_LANGS.forEach(l => {
+          if (!Array.from(sel.options).some(o => o.value === l.code)) {
+            const opt = document.createElement("option");
+            opt.value = l.code;
+            opt.textContent = l.name;
+            sel.appendChild(opt);
+          }
+        });
+      }
+    });
+  }
+
+  // =========================================================================
+  // 3. KALICI OAUTH OTURUMU (Tekrar Tekrar Giris Yapma)
+  // =========================================================================
+  const TOKEN_KEY = "el_saved_oauth_token";
+  const EXP_KEY   = "el_saved_oauth_exp";
+
+  function restoreSavedToken() {
+    const savedToken = localStorage.getItem(TOKEN_KEY);
+    const savedExp   = Number(localStorage.getItem(EXP_KEY) || "0");
+    const tokenEl    = document.getElementById("ytToken");
+    if (savedToken && Date.now() < savedExp && tokenEl && !tokenEl.value.trim()) {
+      tokenEl.value = savedToken;
+      if (typeof showToast === "function") {
+        const dk = Math.max(1, Math.round((savedExp - Date.now()) / 60000));
+        showToast("Kayıtlı oturum geri yüklendi (" + dk + " dk geçerli).");
+      }
+    }
+  }
+
+  // startOAuthFlow fonksiyonunu sarmala: tokeni 55 dk sakla ve sessiz yenileme ekle
+  const origStartOAuth = window.startOAuthFlow;
+  window.startOAuthFlow = function(clientId) {
+    try {
+      const client = google.accounts.oauth2.initTokenClient({
+        client_id: clientId,
+        scope: "https://www.googleapis.com/auth/youtube",
+        callback: (resp) => {
+          if (resp.error) {
+            if (typeof showToast === "function") showToast("Giriş hatası: " + (resp.error_description || resp.error));
+            return;
+          }
+          const expiresMs = (Number(resp.expires_in) || 3500) * 1000;
+          localStorage.setItem(TOKEN_KEY, resp.access_token);
+          localStorage.setItem(EXP_KEY, String(Date.now() + expiresMs - 60000));
+
+          const tokenEl = document.getElementById("ytToken");
+          if (tokenEl) tokenEl.value = resp.access_token;
+          if (typeof saveKeys === "function") saveKeys();
+          if (typeof showToast === "function") showToast("Bağlantı kaydedildi! Bir daha giriş istemeyecek.");
+          if (typeof loadMyChannel === "function") loadMyChannel();
+        }
+      });
+      // Daha once izin verildiyse hesap sormadan sessizce yenile
+      const hasEver = localStorage.getItem(TOKEN_KEY);
+      client.requestAccessToken({ prompt: hasEver ? "" : "select_account" });
+    } catch (e) {
+      if (typeof origStartOAuth === "function") origStartOAuth(clientId);
+    }
+  };
+
+  window.addEventListener("DOMContentLoaded", () => {
+    injectExtraLanguages();
+    restoreSavedToken();
+  });
+})();
+</script>
 </body>
 </html>
