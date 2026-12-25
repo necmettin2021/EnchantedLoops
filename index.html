@@ -1017,7 +1017,7 @@ window.addEventListener("DOMContentLoaded", () => {
       });
       // Daha once izin verildiyse hesap sormadan sessizce yenile
       const hasEver = localStorage.getItem(TOKEN_KEY);
-      client.requestAccessToken({ prompt: hasEver ? "" : "select_account" });
+      client.requestAccessToken({ prompt: "select_account" });
     } catch (e) {
       if (typeof origStartOAuth === "function") origStartOAuth(clientId);
     }
@@ -2955,7 +2955,7 @@ window.addEventListener("DOMContentLoaded", () => {
       bar.innerHTML = `
         <div class="v7-grp">
           <span class="v7-ch v7-ch-ench" id="v7-ch-pill" title="Kanal modunu değiştir">● ENCH (EN)</span>
-          <span class="v7-tok" id="v7-tok-pill">Oturum: Yok</span>
+          <button class="v7-btn v7-btn-amber v7-btn-sm" id="v7-login-btn" onclick="if(typeof googleSignIn==='function'){googleSignIn();}else{alert('Giris servisi yuklenemedi.');}">🔑 Bağlan</button><span class="v7-tok" id="v7-tok-pill">Oturum: Yok</span>
         </div>
         <div class="v7-grp">
           <button class="v7-btn v7-btn-blue" id="v7-open-langs">1. Toplu Dil</button>
