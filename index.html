@@ -1074,7 +1074,7 @@ window.addEventListener("DOMContentLoaded", () => {
     ? PC_DETECTED_ENCH_LANGS.filter(c => c !== "en" && !LEYLA_ONLY.has(c))
     : ["de", "fr", "es", "it", "pt", "nl", "sv", "no", "da", "fi", "pl", "ja", "ko", "ru", "hi", "id"];
 
-  const DEFAULT_LEYLA_TARGETS = ["az", "kk", "uz", "ky", "ar", "en", "de", "fr", "es", "it", "pt", "nl", "sv", "no", "da", "ja", "ko", "ru", "hi", "id"];
+  const DEFAULT_LEYLA_TARGETS = ["az", "kk", "uz", "ky", "ar", "en", "de", "fr", "es", "it", "pt", "nl", "sv", "no", "da", "fi", "pl", "ja", "ko", "ru", "hi", "id", "vi", "th"];
 
   const CATEGORY_OPTIONS = [
     { id: "10", label: "10 — Müzik (Music)" },
@@ -1126,7 +1126,7 @@ window.addEventListener("DOMContentLoaded", () => {
     selectedLangs: new Set(savedCh === "leyla" ? DEFAULT_LEYLA_TARGETS : DEFAULT_ENCH_TARGETS),
     showExtraOnEnch: false,
     onlyMissingLangs: true,
-    langsExpanded: false,
+    langsExpanded: true,
     logExpanded: false,
     filter: "all",           // all | miss_lang | no_tags | selected
     sort: "newest",          // newest | oldest | least_lang
@@ -2442,7 +2442,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
       <div class="v7-box">
         <div class="v7-lbl">
-          <span><b style="color:#f8fafc;font-family:system-ui;font-size:13px;">2. Hedef Diller</b> — Seçili: <b style="color:#60a5fa">${targetCount} dil</b> (${isEnch ? "Enchanted EN" : "Leyla TR"})</span>
+          <span><b style="color:#f8fafc;font-family:system-ui;font-size:13px;">2. Hedef Diller</b> — Seçili: <b style="color:#60a5fa">${targetCount} dil</b> (${isEnch ? "Enchanted - Ana dil EN" : "Leyla - Ana dil TR + " + targetCount + " = " + (targetCount + 1) + " dil"})</span>
           <button class="v7-btn v7-btn-sm" id="v7-toggle-langs">${STATE.langsExpanded ? "Gizle ▴" : "Tek Tek Düzenle ▾"}</button>
         </div>
         <div class="v7-row">
@@ -2454,7 +2454,7 @@ window.addEventListener("DOMContentLoaded", () => {
           ` : `
             <button class="v7-btn v7-btn-sm" id="v7-lp-turk">Türk + Arap (5)</button>
             <button class="v7-btn v7-btn-sm" id="v7-lp-rpm">Yüksek RPM</button>
-            <button class="v7-btn v7-btn-sm" id="v7-lp-all">Tümü (20)</button>
+            <button class="v7-btn v7-btn-sm" id="v7-lp-all">Tümü (${DEFAULT_LEYLA_TARGETS.length})</button>
             <button class="v7-btn v7-btn-sm" id="v7-lp-none">Temizle</button>
           `}
           <label class="v7-chk" style="margin-left:auto;"><input type="checkbox" id="v7-only-miss" ${STATE.onlyMissingLangs ? "checked" : ""}> Sadece eksik diller</label>
